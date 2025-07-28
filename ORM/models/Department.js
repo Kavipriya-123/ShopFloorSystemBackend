@@ -1,22 +1,25 @@
+"use strict";
+
 module.exports = (sequelize, DataTypes) => {
-  const department = sequelize.define(
-    "Department",
+  const departments = sequelize.define(
+    "Departments",
     {
-      DepartmentId: {
+      DepartmentsId: {
         type: DataTypes.INTEGER,
         allowNull: false,
+        primaryKey: true,
+        autoIncrement: true,
+        validate: {
+          notEmpty: true,
+        },
       },
-      DepartmentName: {
+      Name: {
         type: DataTypes.STRING,
         allowNull: false,
       },
-      HOD: {
-        type: DataTypes.STRING,
+      HOD_EmployeesId: {
+        type: DataTypes.INTEGER,
         allowNull: false,
-      },
-      CreatedBy: {
-        type: DataTypes.STRING,
-        allowNull: true,
       },
       CreatedAt: {
         type: DataTypes.DATE,
@@ -28,4 +31,15 @@ module.exports = (sequelize, DataTypes) => {
       timestamps: false,
     }
   );
+
+  // Define associations
+  departments.associate = function (models) {
+    departments.hasMany(models.Employees, { foreignKey: "DepartmentsId" });
+    departments.belongsTo(models.Employees, {
+      foreignKey: "HOD_EmployeesId",
+      as: "HOD",
+    });
+  };
+
+  return departments;
 };
