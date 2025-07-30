@@ -2,9 +2,12 @@ const express = require("express");
 const cors = require("cors");
 const app = express();
 const db = require("./ORM/models/index");
+const departmentRouter = require("./Routes/DepartmentRouter");
 
 app.use(cors());
 
+//Add all the initial routes here
+/*------------------Server Health Check------------- */
 app.get("/", (req, res) => {
   res.json({
     message: "Backend for SFCS Jigani",
@@ -12,10 +15,18 @@ app.get("/", (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+/*----------------------Department API-------------------- */
+app.use("/department", departmentRouter);
 
-db.sequelize.sync().then(() => {
-  app.listen(8090, () => {
-    console.log("✅ Server listening on port 8090");
-    console.log("✅ Database synced successfully");
+//Sequelize synchronization
+db.sequelize
+  .sync()
+  .then(() => {
+    app.listen(8090, () => {
+      console.log("✅ Server listening on port 8090");
+      console.log("✅ Database synced successfully");
+    });
+  })
+  .catch(() => {
+    console.log("❌ Error syncing sequelize with database");
   });
-});

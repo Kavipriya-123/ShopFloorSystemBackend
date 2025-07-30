@@ -19,7 +19,7 @@ module.exports = (sequelize, DataTypes) => {
       },
       HOD_EmployeesId: {
         type: DataTypes.INTEGER,
-        allowNull: false,
+        allowNull: true,
       },
       CreatedAt: {
         type: DataTypes.DATE,
