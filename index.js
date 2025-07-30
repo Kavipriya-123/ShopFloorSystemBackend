@@ -3,8 +3,13 @@ const cors = require("cors");
 const app = express();
 const db = require("./ORM/models/index");
 const departmentRouter = require("./Routes/DepartmentRouter");
+const workOrderRoutes = require("./Routes/WorkOrderRoutes");
+
 
 app.use(cors());
+app.use(express.json());
+
+app.use("/api/workorders", workOrderRoutes);
 
 //Add all the initial routes here
 /*------------------Server Health Check------------- */
@@ -29,4 +34,3 @@ db.sequelize
   })
   .catch(() => {
     console.log("❌ Error syncing sequelize with database");
-  });
