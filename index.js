@@ -34,3 +34,4 @@ db.sequelize
   })
   .catch(() => {
     console.log("❌ Error syncing sequelize with database");
+  });
