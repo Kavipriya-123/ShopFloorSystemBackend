@@ -4,13 +4,13 @@ const app = express();
 const db = require("./ORM/models/index");
 const departmentRouter = require("./Routes/DepartmentRouter");
 const authRouter = require("./Routes/AuthRouter");
-const workOrderRoutes = require("./Routes/WorkOrderRoutes");
+// const workOrderRoutes = require("./Routes/WorkOrderRoutes");
 
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/api/workorders", workOrderRoutes);
+// app.use("/api/workorders", workOrderRoutes);
 
 //Add all the initial routes here
 /*------------------Server Health Check------------- */

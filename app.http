@@ -1,0 +1,108 @@
+### Test Server Health Check
+GET http://localhost:8090/
+Content-Type: application/json
+
+###
+
+### Login - Employee Authentication
+POST http://localhost:8090/auth/login
+Content-Type: application/json
+
+{
+  "employeeId": 2,
+  "password": "Abcd123456$"
+}
+
+###
+
+### Login - Test with String Employee ID
+POST http://localhost:8090/auth/login
+Content-Type: application/json
+
+{
+  "employeeId": "1",
+  "password": "Abcd123456$"
+}
+
+###
+
+### Login - Missing Employee ID (Error Test)
+POST http://localhost:8090/auth/login
+Content-Type: application/json
+
+{
+  "password": "Abcd123456$"
+}
+
+###
+
+### Login - Missing Password (Error Test)
+POST http://localhost:8090/auth/login
+Content-Type: application/json
+
+{
+  "employeeId": 1
+}
+
+###
+
+### Login - Invalid Credentials (Error Test)
+POST http://localhost:8090/auth/login
+Content-Type: application/json
+
+{
+  "employeeId": 999,
+  "password": "wrongPassword"
+}
+
+###
+
+### Get All Departments (Protected Route - Use token from login response)
+GET http://localhost:8090/department/all
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.your-token-here
+
+###
+
+### Create New Department (Protected Route Example)
+POST http://localhost:8090/department/create
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.your-token-here
+
+{
+  "Name": "Information Technology",
+  "HOD_EmployeesId": 1
+}
+
+###
+
+### Update Department (Protected Route Example)
+PUT http://localhost:8090/department/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.your-token-here
+
+{
+  "Name": "Updated Department Name",
+  "HOD_EmployeesId": 2
+}
+
+###
+
+### Delete Department (Protected Route Example)
+DELETE http://localhost:8090/department/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.your-token-here
+
+###
+
+### Logout
+POST http://localhost:8090/auth/logout
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.your-token-here
+
+###
+
+### Work Orders API Test (if available)
+GET http://localhost:8090/api/workorders
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.your-token-here
