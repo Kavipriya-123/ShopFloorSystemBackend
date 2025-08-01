@@ -21,14 +21,12 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.TEXT,
         allowNull: true,
       },
-      CreatedAt: {
-        type: DataTypes.DATE,
-        defaultValue: sequelize.NOW,
-      },
     },
     {
       tableName: "Roles",
-      timestamps: false,
+      timestamps: true,
+      createdAt: "CreatedAt",
+      updatedAt: "UpdatedAt",
     }
   );
 
