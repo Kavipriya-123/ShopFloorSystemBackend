@@ -62,6 +62,7 @@ module.exports = (sequelize, DataTypes) => {
   enquiries.associate = function (models) {
     enquiries.belongsTo(models.Employees, { foreignKey: "CreatedBy" });
     enquiries.belongsTo(models.Employees, { foreignKey: "UpdatedBy" });
+    enquiries.belongsTo(models.Customers, { foreignKey: "CustomerId" });
   };
 
   return enquiries;
