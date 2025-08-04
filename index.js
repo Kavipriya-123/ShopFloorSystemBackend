@@ -4,8 +4,10 @@ const app = express();
 const db = require("./ORM/models/index");
 const departmentRouter = require("./Routes/DepartmentRouter");
 const authRouter = require("./Routes/AuthRouter");
+
 const customerRouter = require("./Routes/CustomerRouter");
 const enquiryRouter = require("./Routes/EnquiryRouter");
+
 // const workOrderRoutes = require("./Routes/WorkOrderRoutes");
 
 app.use(cors());
@@ -30,6 +32,8 @@ app.use("/department", departmentRouter);
 app.use("/customers", customerRouter);
 /*----------------------Enquiry API------------------------ */
 app.use("/enquiries", enquiryRouter);
+=======
+
 
 //Sequelize synchronization
 db.sequelize
