@@ -25,14 +25,12 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.BOOLEAN,
         allowNull: false,
       },
-      CreatedAt: {
-        type: DataTypes.DATE,
-        defaultValue: sequelize.NOW,
-      },
     },
     {
       tableName: "Modules",
-      timestamps: false,
+      timestamps: true,
+      createdAt: "CreatedAt",
+      updatedAt: "UpdatedAt",
     }
   );
 

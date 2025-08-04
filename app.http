@@ -36,6 +36,7 @@
 # Content-Type: application/json
 
 
+
 @baseUrl = http://localhost:8090/department
 
 ### Get all departments
@@ -52,6 +53,43 @@ Content-Type: application/json
 
 ### Update department with ID 1
 PUT {{baseUrl}}/1 HTTP/1.1
+Content-Type: application/json
+
+{
+  "Name": "Engineering (Updated)",
+  "HOD_EmployeesId": 2
+}
+
+### Delete department with ID 1
+DELETE {{baseUrl}}/1 HTTP/1.1
+Content-Type: application/json
+
+### Try to delete department with employees (should fail)
+DELETE {{baseUrl}}/2 HTTP/1.1
+Content-Type: application/json
+
+### Get all departments after operations
+GET {{baseUrl}}/all HTTP/1.1
+=======
+
+
+@baseUrl = http://localhost:8090/department
+
+### Get all departments
+GET {{baseUrl}}/all HTTP/1.1
+Content-Type: application/json
+
+### Create a new department
+POST {{baseUrl}}/add HTTP/1.1
+Content-Type: application/json
+
+{
+  "Name": "Engineering"
+}
+
+### Update department with ID 1
+PUT {{baseUrl}}/1 HTTP/1.1
+
 Content-Type: application/json
 
 {
