@@ -32,7 +32,7 @@ app.use("/department", departmentRouter);
 app.use("/customers", customerRouter);
 /*----------------------Enquiry API------------------------ */
 app.use("/enquiries", enquiryRouter);
-=======
+
 
 
 //Sequelize synchronization
