@@ -4,11 +4,15 @@ const app = express();
 const db = require("./ORM/models/index");
 const departmentRouter = require("./Routes/DepartmentRouter");
 const authRouter = require("./Routes/AuthRouter");
-
 const customerRouter = require("./Routes/CustomerRouter");
 const enquiryRouter = require("./Routes/EnquiryRouter");
+
 const roleRouter = require("./Routes/RoleRouter");
 const employeeRouter = require("./Routes/EmployeeRouter");
+
+
+const assemblyBOMRouter = require("./Routes/AssemblyBOMRouter");
+// const employeeRouter = require("./Routes/EmployeeRouter");
 
 // const workOrderRoutes = require("./Routes/WorkOrderRoutes");
 
@@ -34,11 +38,14 @@ app.use("/department", departmentRouter);
 app.use("/customers", customerRouter);
 /*----------------------Enquiry API------------------------ */
 app.use("/enquiries", enquiryRouter);
+
 /*----------------------Role API------------------------ */
 app.use("/role", roleRouter);
 /*----------------------Employee API------------------------ */
 app.use("/employee", employeeRouter);
 
+
+app.use("/assemblyboms", assemblyBOMRouter);
 
 //Sequelize synchronization
 db.sequelize

@@ -4,7 +4,7 @@ const deleteEmployee = async (req, res) => {
   try {
     const { id } = req.params; // EmployeeId from URL
 
-    // Check if employee exists
+    // Check if employee existsx
     const employee = await Employees.findByPk(id);
     if (!employee) {
       return res.status(404).json({
