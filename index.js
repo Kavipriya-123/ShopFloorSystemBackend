@@ -7,6 +7,8 @@ const authRouter = require("./Routes/AuthRouter");
 
 const customerRouter = require("./Routes/CustomerRouter");
 const enquiryRouter = require("./Routes/EnquiryRouter");
+const roleRouter = require("./Routes/RoleRouter");
+const employeeRouter = require("./Routes/EmployeeRouter");
 
 // const workOrderRoutes = require("./Routes/WorkOrderRoutes");
 
@@ -32,7 +34,10 @@ app.use("/department", departmentRouter);
 app.use("/customers", customerRouter);
 /*----------------------Enquiry API------------------------ */
 app.use("/enquiries", enquiryRouter);
-
+/*----------------------Role API------------------------ */
+app.use("/role", roleRouter);
+/*----------------------Employee API------------------------ */
+app.use("/employee", employeeRouter);
 
 
 //Sequelize synchronization

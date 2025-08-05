@@ -1,25 +1,16 @@
-// const express = require("express");
-// const router = express.Router();
-
-// router.get();
-// router.post();
-// router.put();
-// router.delete();
-
-// module.exports = router;
-
-
 const express = require("express");
 const router = express.Router();
-const {
-  createNewRole,
-  deleteRole,
-  getAllRoles,
-  updateRole,
-} = require("../controllers/roleControllers");
 
-router.get("/", getAllRoles);
-router.post("/", createNewRole);
+
+  const getAllRoles = require("../Controllers/Role/getAllRole");
+  const createNewRole = require("../Controllers/Role/createNewRole"); 
+  const updateRole = require("../Controllers/Role/updateRole");
+  const deleteRole = require("../Controllers/Role/deleteRole");
+
+
+
+router.get("/all", getAllRoles);         
+router.post("/add", createNewRole);       
 router.put("/:id", updateRole);
 router.delete("/:id", deleteRole);
 

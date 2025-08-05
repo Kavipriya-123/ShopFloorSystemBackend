@@ -63,7 +63,7 @@ const createNewEmployee = async (req, res) => {
       success: true,
       message: "Employee created successfully",
       data: {
-        EmployeeId: newEmployee.EmployeeId,
+        EmployeesId: newEmployee.EmployeesId,
         Name: newEmployee.Name,
         Email: newEmployee.Email,
         DepartmentsId: newEmployee.DepartmentsId,

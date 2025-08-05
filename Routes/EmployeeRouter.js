@@ -1,27 +1,13 @@
-// const express = require("express");
-// const router = express.Router();
-
-// router.get("/all", getAllDepartments);
-// // router.post("/add", createNewDepartment);
-// // router.put("/:id", updateDepartment);
-// // router.delete("/:id", deleteDepartment);
-
-// module.exports = router;
-
-
-
-
-
 const express = require("express");
 const router = express.Router();
-const {
-  createNewEmployee,
-  deleteEmployee,
-  getAllEmployees,
-  updateEmployee
-} = require("../controllers/employeeControllers");
 
-router.get("/all", getAllEmployees);
+const getAllEmployee = require("../Controllers/Employee/getAllEmployee");
+const createNewEmployee = require("../Controllers/Employee/createNewEmployee"); 
+const updateEmployee = require("../Controllers/Employee/updateEmployee");
+const deleteEmployee = require("../Controllers/Employee/deleteEmployee");
+
+
+router.get("/all", getAllEmployee);
 router.post("/add", createNewEmployee);
 router.put("/:id", updateEmployee);
 router.delete("/:id", deleteEmployee);

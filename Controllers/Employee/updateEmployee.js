@@ -64,7 +64,7 @@ const updateEmployee = async (req, res) => {
       success: true,
       message: "Employee updated successfully",
       data: {
-        EmployeeId: employee.EmployeeId,
+        EmployeesId: employee.EmployeesId,
         Name: employee.Name,
         Email: employee.Email,
         DepartmentsId: employee.DepartmentsId,

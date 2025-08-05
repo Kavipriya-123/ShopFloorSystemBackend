@@ -52,7 +52,7 @@ const getAllEmployees = async (req, res) => {
       include,
       order: [["CreatedAt", "DESC"]],
       attributes: [
-        "EmployeeId",
+        "EmployeesId",
         "Name",
         "Email",
         "Status",
