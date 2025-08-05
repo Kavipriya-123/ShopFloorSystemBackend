@@ -36,6 +36,7 @@
 # Content-Type: application/json
 
 
+
 @baseUrl = http://localhost:8090/department
 
 ### Get all departments
@@ -69,24 +70,47 @@ Content-Type: application/json
 
 ### Get all departments after operations
 GET {{baseUrl}}/all HTTP/1.1
+=======
+
+
+@baseUrl = http://localhost:8090/department
+
+### Get all departments
+GET {{baseUrl}}/all HTTP/1.1
+Content-Type: application/json
+
+### Create a new department
+POST {{baseUrl}}/add HTTP/1.1
 Content-Type: application/json
 
 {
-  "employeeId": 999,
-  "password": "wrongPassword"
+  "Name": "Engineering"
 }
 
-###
+### Update department with ID 1
+PUT {{baseUrl}}/1 HTTP/1.1
 
-### Get All Departments (Protected Route - Use token from login response)
-GET http://localhost:8090/department/all
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.your-token-here
 
-###
+{
+  "Name": "Engineering (Updated)",
+  "HOD_EmployeesId": 2
+}
 
-### Create New Department (Protected Route Example)
-POST http://localhost:8090/department/create
+### Delete department with ID 1
+DELETE {{baseUrl}}/1 HTTP/1.1
+Content-Type: application/json
+
+### Try to delete department with employees (should fail)
+DELETE {{baseUrl}}/2 HTTP/1.1
+Content-Type: application/json
+
+### Get all departments after operations
+GET {{baseUrl}}/all HTTP/1.1
+Content-Type: application/json
+
+### Create department with missing name (should fail)
+POST {{baseUrl}}/add HTTP/1.1
 Content-Type: application/json
 
 {
