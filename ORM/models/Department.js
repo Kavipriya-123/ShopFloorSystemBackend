@@ -36,6 +36,7 @@ module.exports = (sequelize, DataTypes) => {
     departments.belongsTo(models.Employees, {
       foreignKey: "HOD_EmployeesId",
       as: "HOD",
+      constraints: false
     });
   };
 
