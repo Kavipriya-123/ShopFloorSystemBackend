@@ -4,19 +4,20 @@ const app = express();
 const db = require("./ORM/models/index");
 const departmentRouter = require("./Routes/DepartmentRouter");
 const authRouter = require("./Routes/AuthRouter");
-
 const customerRouter = require("./Routes/CustomerRouter");
 const enquiryRouter = require("./Routes/EnquiryRouter");
+
 const workOrderRouter = require('./Routes/WorkOrderRouter');
 
+const assemblyBOMRouter = require("./Routes/AssemblyBOMRouter");
 
-// const workOrderRoutes = require("./Routes/WorkOrderRoutes");
+const roleRouter = require("./Routes/RoleRouter");
+const employeeRouter = require("./Routes/EmployeeRouter");
 
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// app.use("/api/workorders", workOrderRoutes);
 
 //Add all the initial routes here
 /*------------------Server Health Check------------- */
@@ -34,7 +35,16 @@ app.use("/department", departmentRouter);
 app.use("/customers", customerRouter);
 /*----------------------Enquiry API------------------------ */
 app.use("/enquiries", enquiryRouter);
+
 app.use('/workorders', workOrderRouter);
+
+/*----------------------Role API------------------------ */
+app.use("/role", roleRouter);
+/*----------------------Employee API------------------------ */
+app.use("/employee", employeeRouter);
+
+app.use("/assemblyboms", assemblyBOMRouter);
+
 
 //Sequelize synchronization
 db.sequelize
