@@ -13,6 +13,7 @@ const assemblyBOMRouter = require("./Routes/AssemblyBOMRouter");
 
 const roleRouter = require("./Routes/RoleRouter");
 const employeeRouter = require("./Routes/EmployeeRouter");
+const productRouter = require("./Routes/ProductRouter");
 
 app.use(cors());
 app.use(express.json());
@@ -42,8 +43,8 @@ app.use('/workorders', workOrderRouter);
 app.use("/role", roleRouter);
 /*----------------------Employee API------------------------ */
 app.use("/employee", employeeRouter);
-
 app.use("/assemblyboms", assemblyBOMRouter);
+app.use("/products", productRouter);
 
 
 //Sequelize synchronization
