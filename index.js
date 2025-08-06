@@ -7,6 +7,8 @@ const authRouter = require("./Routes/AuthRouter");
 
 const customerRouter = require("./Routes/CustomerRouter");
 const enquiryRouter = require("./Routes/EnquiryRouter");
+const workOrderRouter = require('./Routes/WorkOrderRouter');
+
 
 // const workOrderRoutes = require("./Routes/WorkOrderRoutes");
 
@@ -32,8 +34,7 @@ app.use("/department", departmentRouter);
 app.use("/customers", customerRouter);
 /*----------------------Enquiry API------------------------ */
 app.use("/enquiries", enquiryRouter);
-=======
-
+app.use('/workorders', workOrderRouter);
 
 //Sequelize synchronization
 db.sequelize
@@ -44,6 +45,5 @@ db.sequelize
       console.log("✅ Database synced successfully");
     });
   })
-  .catch(() => {
-    console.log("❌ Error syncing sequelize with database");
-  });
+  .catch((e) => {
+    console.log("❌ Error syncing sequelize with database",e.message)});

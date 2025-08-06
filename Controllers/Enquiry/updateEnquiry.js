@@ -12,6 +12,7 @@ const updateEnquiry = async (req, res) => {
       QuatationReference,
       Remarks,
       UpdatedBy,
+      HasWorkOrder
     } = req.body;
 
     // Validate enquiry number
@@ -40,7 +41,8 @@ const updateEnquiry = async (req, res) => {
       !ReviewId &&
       !QuatationReference &&
       !Remarks &&
-      !UpdatedBy
+      !UpdatedBy &&
+      !HasWorkOrder
     ) {
       return res.status(400).json({
         success: false,
@@ -80,6 +82,9 @@ const updateEnquiry = async (req, res) => {
       updateData.QuatationReference = QuatationReference;
     if (Remarks !== undefined) updateData.Remarks = Remarks;
     if (UpdatedBy) updateData.UpdatedBy = UpdatedBy;
+    if (HasWorkOrder !== undefined) {
+      updateData.HasWorkOrder = HasWorkOrder;
+    }
 
     // Update the enquiry
     await Enquiries.update(updateData, {

@@ -33,6 +33,11 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.ENUM("Pass", "Fail"),
         allowNull: false,
       },
+      HasWorkOrder: {
+        type: DataTypes.BOOLEAN,  
+        allowNull: false,
+        defaultValue: false  
+      },
       QuatationReference: {
         type: DataTypes.INTEGER,
         allowNull: true,
