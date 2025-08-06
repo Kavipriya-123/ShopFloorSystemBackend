@@ -137,8 +137,8 @@ module.exports = (sequelize, DataTypes) => {
 
   // Associations
   WorkOrder.associate = function (models) {
-    WorkOrder.belongsTo(models.Employees, { foreignKey: "CreatedBy", as: "CreatedByEmployee" });
-    WorkOrder.belongsTo(models.Employees, { foreignKey: "UpdatedBy", as: "UpdatedByEmployee" });
+    WorkOrder.belongsTo(models.Employees, { foreignKey: "CreatedBy", as: "CreatedByEmployee" ,constraints: false});
+    WorkOrder.belongsTo(models.Employees, { foreignKey: "UpdatedBy", as: "UpdatedByEmployee" ,constraints: false});
   };
 
   // Sequence table for tracking numbers
