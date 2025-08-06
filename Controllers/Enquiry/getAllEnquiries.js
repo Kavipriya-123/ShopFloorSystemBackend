@@ -75,6 +75,7 @@ const getAllEnquiries = async (req, res) => {
         "UpdatedBy",
         "CreatedAt",
         "UpdatedAt",
+        "HasWorkOrder"
       ],
     });
 
