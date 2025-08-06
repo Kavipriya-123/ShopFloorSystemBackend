@@ -6,20 +6,19 @@ const departmentRouter = require("./Routes/DepartmentRouter");
 const authRouter = require("./Routes/AuthRouter");
 const customerRouter = require("./Routes/CustomerRouter");
 const enquiryRouter = require("./Routes/EnquiryRouter");
+
+const workOrderRouter = require('./Routes/WorkOrderRouter');
+
 const assemblyBOMRouter = require("./Routes/AssemblyBOMRouter");
-// const employeeRouter = require("./Routes/EmployeeRouter");
 
 const roleRouter = require("./Routes/RoleRouter");
 const employeeRouter = require("./Routes/EmployeeRouter");
 const productRouter = require("./Routes/ProductRouter");
 
-// const workOrderRoutes = require("./Routes/WorkOrderRoutes");
-
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// app.use("/api/workorders", workOrderRoutes);
 
 //Add all the initial routes here
 /*------------------Server Health Check------------- */
@@ -38,12 +37,15 @@ app.use("/customers", customerRouter);
 /*----------------------Enquiry API------------------------ */
 app.use("/enquiries", enquiryRouter);
 
+app.use('/workorders', workOrderRouter);
+
 /*----------------------Role API------------------------ */
 app.use("/role", roleRouter);
 /*----------------------Employee API------------------------ */
 app.use("/employee", employeeRouter);
 app.use("/assemblyboms", assemblyBOMRouter);
 app.use("/products", productRouter);
+
 
 //Sequelize synchronization
 db.sequelize
@@ -54,6 +56,5 @@ db.sequelize
       console.log("✅ Database synced successfully");
     });
   })
-  .catch(() => {
-    console.log("❌ Error syncing sequelize with database");
-  });
+  .catch((e) => {
+    console.log("❌ Error syncing sequelize with database",e.message)});

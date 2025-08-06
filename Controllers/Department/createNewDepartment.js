@@ -12,39 +12,38 @@ const createNewDepartment = async (req, res) => {
       });
     }
 
-    // if (!HOD_EmployeesId) {
-    //   return res.status(400).json({
-    //     success: false,
-    //     message: "HOD Employee ID is required",
-    //   });
-    // }
+    if (!HOD_EmployeesId) {
+      return res.status(400).json({
+        success: false,
+        message: "HOD Employee ID is required",
+      });
+    }
 
     // Check if employee exists
-    // const employee = await Employees.findByPk(HOD_EmployeesId);
-    // if (!employee) {
-    //   return res.status(404).json({
-    //     success: false,
-    //     message: "Employee not found with the provided HOD_EmployeesId",
-    //   });
-    // }
+    const employee = await Employees.findByPk(HOD_EmployeesId);
+    if (!employee) {
+      return res.status(404).json({
+        success: false,
+        message: "Employee not found with the provided HOD_EmployeesId",
+      });
+    }
 
     // Check if department name already exists
     const existingDepartment = await Departments.findOne({
       where: { Name: Name },
     });
 
-    // if (existingDepartment) {
-    //   return res.status(409).json({
-    //     success: false,
-    //     message: "Department with this name already exists",
-    //   });
-    // }
+    if (existingDepartment) {
+      return res.status(409).json({
+        success: false,
+        message: "Department with this name already exists",
+      });
+    }
 
     // Create new department
     const newDepartment = await Departments.create({
       Name,
       HOD_EmployeesId,
-      CreatedAt: new Date.now(),
     });
 
     // Fetch the created department with HOD details
