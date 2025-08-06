@@ -11,6 +11,7 @@ const assemblyBOMRouter = require("./Routes/AssemblyBOMRouter");
 
 const roleRouter = require("./Routes/RoleRouter");
 const employeeRouter = require("./Routes/EmployeeRouter");
+const productRouter = require("./Routes/ProductRouter");
 
 // const workOrderRoutes = require("./Routes/WorkOrderRoutes");
 
@@ -41,8 +42,8 @@ app.use("/enquiries", enquiryRouter);
 app.use("/role", roleRouter);
 /*----------------------Employee API------------------------ */
 app.use("/employee", employeeRouter);
-
 app.use("/assemblyboms", assemblyBOMRouter);
+app.use("/products", productRouter);
 
 //Sequelize synchronization
 db.sequelize
