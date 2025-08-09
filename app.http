@@ -1,75 +1,44 @@
-@baseUrl = http://localhost:8090/workorders
-
-### 1. Get all work orders (with optional query parameters)
-GET {{baseUrl}}/all
+### Get all MBOMs
+GET http://localhost:8090/mboms/all
 Content-Type: application/json
 
-### 2. Get filtered work orders (example with parameters)
-GET {{baseUrl}}/all?status=Active&priority=1&startDate=2023-01-01&endDate=2023-12-31&page=1&limit=10
+###
+
+### Get MBOM by ID
+GET http://localhost:8090/mboms/1
 Content-Type: application/json
 
-### 3. Create new work order
-POST {{baseUrl}}/create
-Content-Type: application/json
+###
 
-{
-  "ProductName": "Steel Bracket",
-  "ProductCode": "SB-2023",
-  "CustomerName": "ABC Manufacturing",
-  "Level": "High",
-  "TotalQuantity": 500,
-  "StartDate": "2023-06-01",
-  "EndDate": "2023-06-30",
-  "Priority": 1,
-  "CreatedBy": 4
-}
-
-### 4. Create with minimal required fields (auto-generates WorkOrderNo)
-POST {{baseUrl}}/create
+### Create a new MBOM
+POST http://localhost:8090/mboms/create
 Content-Type: application/json
 
 {
-  "ProductName": "Aluminum Frame",
-  "CustomerName": "XYZ Industries",
-  "TotalQuantity": 250,
-  "StartDate": "2023-07-01",
-  "EndDate": "2023-07-15",
-  "CreatedBy": 2
+  "AssemblyBOMId": 1,
+  "CustomerId": 1,
+  "ProductId": 1,
+  "DocNo": "MBOM-001",
+  "RevNo": 1,
+  "RevDate": "2025-08-09",
+  "PreparedBy": 4,
+  "CheckedBy":3,
+  "ApprovedBy": 3
 }
 
-### 5. Update work order by WorkOrderNo
-PUT {{baseUrl}}/WO202306001
+###
+
+### Update MBOM
+PUT http://localhost:8090/mboms/3
 Content-Type: application/json
 
 {
-  "ProductName": "Updated Steel Bracket",
-  "TotalQuantity": 600,
-  "FinishedQuantity": 150,
-  "Status": "Active",
-  "UpdatedBy": 3
+  "RevNo": 2,
+  "RevDate": "2025-08-10"
 }
 
-### 6. Try to update with invalid dates (should fail)
-PUT {{baseUrl}}/WO202306001
-Content-Type: application/json
+###
 
-{
-  "EndDate": "2023-05-01",
-  "UpdatedBy": 3
-}
-
-### 7. Delete work order
-DELETE {{baseUrl}}/WO202306002
-Content-Type: application/json
-
-### 8. Try to delete completed work order (should fail)
-DELETE {{baseUrl}}/WO202306003
-Content-Type: application/json
-
-### 9. Get work orders with pagination
-GET {{baseUrl}}/all?page=2&limit=5
-Content-Type: application/json
-
-### 10. Get work orders by status
-GET {{baseUrl}}/all?status=Completed
+### Delete MBOM
+DELETE http://localhost:8090/mboms/3
 Content-Type: application/json

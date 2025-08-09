@@ -10,6 +10,7 @@ const enquiryRouter = require("./Routes/EnquiryRouter");
 const workOrderRouter = require('./Routes/WorkOrderRouter');
 
 const assemblyBOMRouter = require("./Routes/AssemblyBOMRouter");
+const mbomRouter = require("./Routes/MbomRoutes");
 
 const roleRouter = require("./Routes/RoleRouter");
 const employeeRouter = require("./Routes/EmployeeRouter");
@@ -47,6 +48,7 @@ app.use("/role", roleRouter);
 /*----------------------Employee API------------------------ */
 app.use("/employee", employeeRouter);
 app.use("/assemblyboms", assemblyBOMRouter);
+app.use("/mboms", mbomRouter);
 app.use("/products", productRouter);
 
 app.use("/supplier",supplierRouter);
