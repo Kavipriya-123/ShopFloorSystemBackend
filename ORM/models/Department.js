@@ -20,10 +20,11 @@ module.exports = (sequelize, DataTypes) => {
       HOD_EmployeesId: {
         type: DataTypes.INTEGER,
         allowNull: true,
+        unique: true, 
       },
     },
     {
-      tableName: "Department",
+      tableName: "Departments",
       timestamps: true,
       createdAt: "CreatedAt",
       updatedAt: "UpdatedAt",
@@ -36,7 +37,6 @@ module.exports = (sequelize, DataTypes) => {
     departments.belongsTo(models.Employees, {
       foreignKey: "HOD_EmployeesId",
       as: "HOD",
-      constraints: false
     });
   };
 
