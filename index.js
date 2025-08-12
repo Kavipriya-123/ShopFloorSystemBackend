@@ -48,7 +48,7 @@ app.use("/role", roleRouter);
 /*----------------------Employee API------------------------ */
 app.use("/employee", employeeRouter);
 app.use("/assemblyboms", assemblyBOMRouter);
-app.use("/mboms", mbomRouter);
+app.use("/api/mbom", mbomRouter);
 app.use("/products", productRouter);
 
 app.use("/supplier",supplierRouter);

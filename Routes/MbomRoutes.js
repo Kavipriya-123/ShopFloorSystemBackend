@@ -1,25 +1,15 @@
-const express = require("express");
+'use strict';
+
+const express = require('express');
 const router = express.Router();
+const mbomController = require('../Controllers/MBOM/mbomOperation');
 
-const getAllMBOMs = require("../Controllers/MBOM/getAllMboms");
-const getMBOMById = require("../Controllers/MBOM/getMbomById");
-const createMBOM = require("../Controllers/MBOM/createMBOM");
-const updateMBOM = require("../Controllers/MBOM/updateMbom");
-const deleteMBOM = require("../Controllers/MBOM/deleteMBOM");
+// Route to handle the creation of MBOM data from an uploaded file.
+// POST /api/mbom
+router.post('/', mbomController.createMbom);
 
-// GET all MBOMs
-router.get("/all", getAllMBOMs);
-
-// GET MBOM by ID
-router.get("/:mbomId", getMBOMById);
-
-// CREATE new MBOM
-router.post("/create", createMBOM);
-
-// UPDATE MBOM
-router.put("/:mbomId", updateMBOM);
-
-// DELETE MBOM
-router.delete("/:mbomId", deleteMBOM);
+// Route to handle fetching all stored MBOM data.
+// GET /api/mbom
+router.get('/', mbomController.findAllMboms);
 
 module.exports = router;
