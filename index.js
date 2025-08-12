@@ -6,8 +6,9 @@ const departmentRouter = require("./Routes/DepartmentRouter");
 const authRouter = require("./Routes/AuthRouter");
 const customerRouter = require("./Routes/CustomerRouter");
 const enquiryRouter = require("./Routes/EnquiryRouter");
+const quotationRouter = require("./Routes/QuotationRouter");
 
-const workOrderRouter = require('./Routes/WorkOrderRouter');
+const workOrderRouter = require("./Routes/WorkOrderRouter");
 
 const assemblyBOMRouter = require("./Routes/AssemblyBOMRouter");
 const mbomRouter = require("./Routes/MbomRoutes");
@@ -22,7 +23,6 @@ const purchaseOrderRouter = require("./Routes/PurchaseOrderRouter");
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
 
 //Add all the initial routes here
 /*------------------Server Health Check------------- */
@@ -40,8 +40,10 @@ app.use("/department", departmentRouter);
 app.use("/customers", customerRouter);
 /*----------------------Enquiry API------------------------ */
 app.use("/enquiries", enquiryRouter);
+/*----------------------Quotation API------------------------ */
+app.use("/quotations", quotationRouter);
 
-app.use('/workorders', workOrderRouter);
+app.use("/workorders", workOrderRouter);
 
 /*----------------------Role API------------------------ */
 app.use("/role", roleRouter);
@@ -51,11 +53,10 @@ app.use("/assemblyboms", assemblyBOMRouter);
 app.use("/mboms", mbomRouter);
 app.use("/products", productRouter);
 
-app.use("/supplier",supplierRouter);
+app.use("/supplier", supplierRouter);
 app.use("/purchaserequests", purchaseRequestRouter);
 
-app.use("/purchaseorders",purchaseOrderRouter);
-
+app.use("/purchaseorders", purchaseOrderRouter);
 
 //Sequelize synchronization
 db.sequelize
@@ -67,4 +68,5 @@ db.sequelize
     });
   })
   .catch((e) => {
-    console.log("❌ Error syncing sequelize with database",e.message)});
+    console.log("❌ Error syncing sequelize with database", e.message);
+  });
