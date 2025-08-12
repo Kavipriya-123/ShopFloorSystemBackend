@@ -14,7 +14,6 @@ const getAllMBOMs = async (req, res) => {
         { model: Products, as: "Product" },
         { model: Customers, as: "Customer" },
         { model: Employees, as: "Creator", attributes: ["EmployeesId", "Name"] },
-        { model: Employees, as: "Checker", attributes: ["EmployeesId", "Name"] },
         { model: Employees, as: "Approver", attributes: ["EmployeesId", "Name"] },
       ],
       order: [["CreatedAt", "DESC"]],
