@@ -38,10 +38,6 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      CheckedBy: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-      },
       ApprovedBy: {
         type: DataTypes.INTEGER,
         allowNull: false,
@@ -74,10 +70,6 @@ module.exports = (sequelize, DataTypes) => {
     MBOM.belongsTo(models.Employees, {
       foreignKey: "PreparedBy",
       as: "Creator",
-    });
-    MBOM.belongsTo(models.Employees, {
-      foreignKey: "CheckedBy",
-      as: "Checker",
     });
     MBOM.belongsTo(models.Employees, {
       foreignKey: "ApprovedBy",

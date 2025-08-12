@@ -57,7 +57,8 @@ const getAllEmployees = async (req, res) => {
         "Email",
         "Status",
         "CreatedAt",
-        "UpdatedAt"
+        "UpdatedAt",
+        "RolesId",
       ],
     });
 
