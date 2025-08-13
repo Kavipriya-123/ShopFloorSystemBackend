@@ -7,6 +7,9 @@ const authRouter = require("./Routes/AuthRouter");
 const customerRouter = require("./Routes/CustomerRouter");
 const enquiryRouter = require("./Routes/EnquiryRouter");
 const quotationRouter = require("./Routes/QuotationRouter");
+const itemRouter = require("./Routes/ItemRouter");
+
+const workOrderRouter = require("./Routes/WorkOrderRouter");
 
 const workOrderRouter = require("./Routes/WorkOrderRouter");
 
@@ -42,6 +45,8 @@ app.use("/customers", customerRouter);
 app.use("/enquiries", enquiryRouter);
 /*----------------------Quotation API------------------------ */
 app.use("/quotations", quotationRouter);
+/*----------------------Item API------------------------ */
+app.use("/items", itemRouter);
 
 app.use("/workorders", workOrderRouter);
 
