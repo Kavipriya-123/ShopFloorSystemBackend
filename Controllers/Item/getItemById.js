@@ -21,7 +21,8 @@ const getItemById = async (req, res) => {
           attributes: [
             "QId",
             "CustomerId",
-            "TotalAmount",
+            "GrandTotal",
+            "TaxAmount",
             "DealStatus",
             "OrderConfirmation",
           ],
