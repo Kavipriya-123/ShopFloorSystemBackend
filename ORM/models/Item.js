@@ -14,7 +14,7 @@ module.exports = (sequelize, DataTypes) => {
         },
       },
       QuotationId: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
         allowNull: false,
       },
       ItemName: {

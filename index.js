@@ -11,8 +11,6 @@ const itemRouter = require("./Routes/ItemRouter");
 
 const workOrderRouter = require("./Routes/WorkOrderRouter");
 
-const workOrderRouter = require("./Routes/WorkOrderRouter");
-
 const assemblyBOMRouter = require("./Routes/AssemblyBOMRouter");
 const mbomRouter = require("./Routes/MbomRoutes");
 

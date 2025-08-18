@@ -9,10 +9,17 @@ const {
 const createNewQuotation = async (req, res) => {
   try {
     const {
+      QId,
       CustomerId,
       SupplierId,
       EnquiryId,
-      TotalAmount,
+      Comments,
+      Attachments,
+      EmailRecipient,
+      Signature,
+      TermsAndConditions,
+      GrandTotal,
+      TaxAmount,
       OrderConfirmation,
       DealStatus,
       DealOwner,
@@ -20,6 +27,13 @@ const createNewQuotation = async (req, res) => {
     } = req.body;
 
     // Validate required fields
+    if (!QId) {
+      return res.status(400).json({
+        success: false,
+        message: "Quotation ID is required",
+      });
+    }
+
     if (!CustomerId) {
       return res.status(400).json({
         success: false,
@@ -41,10 +55,17 @@ const createNewQuotation = async (req, res) => {
       });
     }
 
-    if (!TotalAmount) {
+    if (!GrandTotal) {
       return res.status(400).json({
         success: false,
-        message: "Total Amount is required",
+        message: "Grand Total is required",
+      });
+    }
+
+    if (!TaxAmount) {
+      return res.status(400).json({
+        success: false,
+        message: "Tax Amount is required",
       });
     }
 
@@ -110,10 +131,17 @@ const createNewQuotation = async (req, res) => {
 
     // Create new quotation
     const newQuotation = await Quotations.create({
+      QId,
       CustomerId,
       SupplierId,
       EnquiryId,
-      TotalAmount,
+      Comments,
+      Attachments,
+      EmailRecipient,
+      Signature,
+      TermsAndConditions,
+      GrandTotal,
+      TaxAmount,
       OrderConfirmation,
       DealStatus,
       DealOwner,

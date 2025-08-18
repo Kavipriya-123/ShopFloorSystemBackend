@@ -18,7 +18,13 @@ const deleteItem = async (req, res) => {
         {
           model: Quotations,
           as: "Quotation",
-          attributes: ["QId", "CustomerId", "TotalAmount", "DealStatus"],
+          attributes: [
+            "QId",
+            "CustomerId",
+            "GrandTotal",
+            "TaxAmount",
+            "DealStatus",
+          ],
         },
       ],
     });
