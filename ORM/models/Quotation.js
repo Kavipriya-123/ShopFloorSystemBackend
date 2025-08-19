@@ -5,10 +5,9 @@ module.exports = (sequelize, DataTypes) => {
     "Quotations",
     {
       QId: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
         allowNull: false,
         primaryKey: true,
-        autoIncrement: true,
         validate: {
           notEmpty: true,
         },
@@ -25,7 +24,31 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      TotalAmount: {
+      Comments: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      Attachments: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      EmailRecipient: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      Signature: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      TermsAndConditions: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      GrandTotal: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      TaxAmount: {
         type: DataTypes.INTEGER,
         allowNull: false,
       },

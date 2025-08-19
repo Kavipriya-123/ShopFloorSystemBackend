@@ -13,7 +13,13 @@ const updateQuotation = async (req, res) => {
       CustomerId,
       SupplierId,
       EnquiryId,
-      TotalAmount,
+      Comments,
+      Attachments,
+      EmailRecipient,
+      Signature,
+      TermsAndConditions,
+      GrandTotal,
+      TaxAmount,
       OrderConfirmation,
       DealStatus,
       DealOwner,
@@ -41,7 +47,13 @@ const updateQuotation = async (req, res) => {
       !CustomerId &&
       !SupplierId &&
       !EnquiryId &&
-      !TotalAmount &&
+      !Comments &&
+      !Attachments &&
+      !EmailRecipient &&
+      !Signature &&
+      !TermsAndConditions &&
+      !GrandTotal &&
+      !TaxAmount &&
       !OrderConfirmation &&
       !DealStatus &&
       !DealOwner
@@ -87,7 +99,15 @@ const updateQuotation = async (req, res) => {
     if (CustomerId) updateData.CustomerId = CustomerId;
     if (SupplierId) updateData.SupplierId = SupplierId;
     if (EnquiryId) updateData.EnquiryId = EnquiryId;
-    if (TotalAmount !== undefined) updateData.TotalAmount = TotalAmount;
+    if (Comments !== undefined) updateData.Comments = Comments;
+    if (Attachments !== undefined) updateData.Attachments = Attachments;
+    if (EmailRecipient !== undefined)
+      updateData.EmailRecipient = EmailRecipient;
+    if (Signature !== undefined) updateData.Signature = Signature;
+    if (TermsAndConditions !== undefined)
+      updateData.TermsAndConditions = TermsAndConditions;
+    if (GrandTotal !== undefined) updateData.GrandTotal = GrandTotal;
+    if (TaxAmount !== undefined) updateData.TaxAmount = TaxAmount;
     if (OrderConfirmation) updateData.OrderConfirmation = OrderConfirmation;
     if (DealStatus) updateData.DealStatus = DealStatus;
     if (DealOwner) updateData.DealOwner = DealOwner;
