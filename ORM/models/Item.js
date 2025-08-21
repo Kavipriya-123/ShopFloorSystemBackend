@@ -17,6 +17,10 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING,
         allowNull: false,
       },
+      PurchaseOrderId: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
       ItemName: {
         type: DataTypes.STRING,
         allowNull: false,
@@ -41,7 +45,15 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      Tax: {
+      // Tax: {
+      //   type: DataTypes.STRING,
+      //   allowNull: false,
+      // },
+      CGST: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      SGST: {
         type: DataTypes.STRING,
         allowNull: false,
       },
@@ -57,6 +69,12 @@ module.exports = (sequelize, DataTypes) => {
     items.belongsTo(models.Quotations, {
       foreignKey: "QuotationId",
       as: "Quotation",
+    });
+  };
+  items.associate = function (models) {
+    items.belongsTo(models.PurchaseOrderFromCustomer, {
+      foreignKey: "PurchaseOrder",
+      as: "PO",
     });
   };
   return items;

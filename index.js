@@ -20,6 +20,7 @@ const productRouter = require("./Routes/ProductRouter");
 const supplierRouter = require("./Routes/SupplierRouter");
 const purchaseRequestRouter = require("./Routes/PurchaseRequestRouter");
 const purchaseOrderRouter = require("./Routes/PurchaseOrderRouter");
+const purchaseOrderFromCustomerRouter = require("./Routes/PurchaseOrderFromCustomerRouter");
 
 app.use(cors());
 app.use(express.json());
@@ -60,6 +61,7 @@ app.use("/supplier", supplierRouter);
 app.use("/purchaserequests", purchaseRequestRouter);
 
 app.use("/purchaseorders", purchaseOrderRouter);
+app.use("/purchaseordersfromcustomer", purchaseOrderFromCustomerRouter);
 
 //Sequelize synchronization
 db.sequelize
