@@ -2,45 +2,56 @@
 const { Op } = require("sequelize");
 
 module.exports = (sequelize, DataTypes) => {
-  const WorkOrder = sequelize.define(
-    "WorkOrder",
+  const WorkOrders = sequelize.define(
+    "WorkOrders",
     {
       WorkOrderNo: {
         type: DataTypes.STRING,
         allowNull: true,
         primaryKey: true,
       },
-      ProductName: {
-        type: DataTypes.STRING,
+      ProductId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      CustomerId: {
+        type: DataTypes.INTEGER,
         allowNull: false,
       },
-      ProductCode: {
+      Status:{
+        type: DataTypes.ENUM("Active", "Inactive", "Completed"),
+        allowNull: false,
+        defaultValue: "Active",
+      },
+      Priority:{
+        type: DataTypes.INTEGER,
+        validate: { min: 1, max: 3 },
+        allowNull: false,
+        defaultValue: 2,
+      },
+      PurchaseOrderId:{
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      Hsn_SacCode:{
         type: DataTypes.STRING,
         allowNull: true,
       },
-      CustomerName: {
+      CostCenterCode:{
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
       },
-      Level: {
+      Currency:{
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
       },
-      TotalQuantity: {
+      SupplierId:{
         type: DataTypes.INTEGER,
-        allowNull: false,
-        validate: { min: 1 },
+        allowNull: true,
       },
-      RemainingQuantity: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        defaultValue: 0,
-      },
-      FinishedQuantity: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        defaultValue: 0,
-        validate: { min: 0 },
+      QuotationId:{
+        type: DataTypes.STRING, // ✓ Matches Quotations.QId type
+        allowNull: true,
       },
       StartDate: {
         type: DataTypes.DATE,
@@ -57,22 +68,12 @@ module.exports = (sequelize, DataTypes) => {
           },
         },
       },
-      Status: {
-        type: DataTypes.ENUM("Active", "Inactive", "Completed"),
+      TypeOfWorkOrder: {
+        type: DataTypes.ENUM("Manufacturing", "Service"),
         allowNull: false,
-        defaultValue: "Active",
-      },
-      Priority: {
-        type: DataTypes.INTEGER,
-        validate: { min: 1, max: 3 },
-        allowNull: false,
-        defaultValue: 2,
+        defaultValue: "Manufacturing",
       },
       CreatedBy: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-      },
-      UpdatedBy: {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
@@ -93,22 +94,18 @@ module.exports = (sequelize, DataTypes) => {
           const monthYear = `${year}${month}`;
           const prefix = `WO${monthYear}`;
 
-          // Use sequence table if available
-          const sequenceTableExists =
-            await sequelize.getQueryInterface().tableExists("WorkOrderSequences");
-          if (sequenceTableExists) {
-            const [sequence] = await sequelize.models.WorkOrderSequence.findOrCreate(
-              {
-                where: { MonthYear: monthYear },
-                defaults: { CurrentValue: 0 },
-              }
-            );
+          try {
+            // Try to use sequence table
+            const [sequence] = await sequelize.models.WorkOrderSequence.findOrCreate({
+              where: { MonthYear: monthYear },
+              defaults: { CurrentValue: 0 },
+            });
             sequence.CurrentValue += 1;
             await sequence.save();
             workOrder.WorkOrderNo = `${prefix}${sequence.CurrentValue.toString().padStart(3, "0")}`;
-          } else {
+          } catch (error) {
             // Fallback: get last WO number
-            const lastWO = await WorkOrder.findOne({
+            const lastWO = await WorkOrders.findOne({ // ✓ Fixed: Use WorkOrders instead of WorkOrder
               where: { WorkOrderNo: { [Op.like]: `${prefix}%` } },
               order: [["WorkOrderNo", "DESC"]],
               raw: true,
@@ -121,14 +118,10 @@ module.exports = (sequelize, DataTypes) => {
             workOrder.WorkOrderNo = `${prefix}${sequence.toString().padStart(3, "0")}`;
           }
         },
-        beforeUpdate: (workOrder) => {
-          // Auto-update RemainingQuantity
-          if (workOrder.changed("TotalQuantity") || workOrder.changed("FinishedQuantity")) {
-            workOrder.RemainingQuantity =
-              workOrder.TotalQuantity - workOrder.FinishedQuantity;
-            if (workOrder.RemainingQuantity === 0) {
-              workOrder.Status = "Completed";
-            }
+        beforeUpdate: async (workOrder) => {
+          // Ensure WorkOrderNo is not changed
+          if (workOrder.changed("WorkOrderNo")) {
+            throw new Error("WorkOrderNo cannot be changed once set");
           }
         },
       },
@@ -136,9 +129,72 @@ module.exports = (sequelize, DataTypes) => {
   );
 
   // Associations
-  WorkOrder.associate = function (models) {
-    WorkOrder.belongsTo(models.Employees, { foreignKey: "CreatedBy", as: "CreatedByEmployee" ,constraints: false});
-    WorkOrder.belongsTo(models.Employees, { foreignKey: "UpdatedBy", as: "UpdatedByEmployee" ,constraints: false});
+  WorkOrders.associate = function (models) {
+    console.log('Available models:', Object.keys(models));
+
+    WorkOrders.hasMany(models.WorkOrderItem, {
+      foreignKey: 'WorkOrderId',  // The key in the WorkOrderItem table
+      sourceKey: 'WorkOrderNo',   // The key in this (WorkOrders) table
+      as: 'items',
+      onDelete: 'CASCADE'        
+    });
+    
+    if (models.Employees) {
+      WorkOrders.belongsTo(models.Employees, { foreignKey: "CreatedBy", as: "CreatedByEmployee"});
+      console.log('✓ Employees association created');
+    } else {
+      console.log('✗ Employees model not found');
+    }
+    
+    if (models.Products) {
+      WorkOrders.belongsTo(models.Products, { foreignKey: "ProductId", as: "Product" });
+      console.log('✓ Products association created');
+    } else {
+      console.log('✗ Products model not found');
+    }
+    
+    if (models.Customers) {
+      WorkOrders.belongsTo(models.Customers, { foreignKey: "CustomerId", as: "Customer" });
+      console.log('✓ Customers association created');
+    } else {
+      console.log('✗ Customers model not found');
+    }
+    
+    if (models.PurchaseOrders) {
+      WorkOrders.belongsTo(models.PurchaseOrders, { foreignKey: "PurchaseOrderId", as: "PurchaseOrder" });
+      console.log('✓ PurchaseOrders association created');
+    } else {
+      console.log('✗ PurchaseOrders model not found');
+    }
+    
+    // ✓ The issue: Your Quotations model returns 'quotations' (lowercase)
+    // So we need to check for the actual registered name
+    if (models.quotations) {
+      WorkOrders.belongsTo(models.quotations, { 
+        foreignKey: "QuotationId", 
+        targetKey: "QId", // ✓ Explicitly specify target key
+        as: "Quotation" 
+      });
+      console.log('✓ Quotations association created');
+    } else if (models.Quotations) {
+      WorkOrders.belongsTo(models.Quotations, { 
+        foreignKey: "QuotationId", 
+        targetKey: "QId",
+        as: "Quotation" 
+      });
+      console.log('✓ Quotations association created');
+    } else {
+      console.log('✗ Quotations model not found');
+    }
+    
+    if (models.Suppliers) {
+      WorkOrders.belongsTo(models.Suppliers, { foreignKey: "SupplierId", as: "Supplier" });
+      console.log('✓ Suppliers association created');
+    } else {
+      console.log('✗ Suppliers model not found');
+    }
+    
+    console.log('WorkOrder associations setup complete');
   };
 
   // Sequence table for tracking numbers
@@ -162,5 +218,5 @@ module.exports = (sequelize, DataTypes) => {
     );
   }
 
-  return WorkOrder;
+  return WorkOrders;
 };

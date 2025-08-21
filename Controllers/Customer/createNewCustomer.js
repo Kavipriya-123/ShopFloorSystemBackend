@@ -9,10 +9,13 @@ const createNewCustomer = async (req, res) => {
       ContactNumber,
       Email,
       Remarks,
+      Pincode,
+      State,
+      BillingAddress,
     } = req.body;
 
     // Validate required fields
-    if (!CustomerName || !CustomerLocation || !ContactNumber) {
+    if (!CustomerName || !CustomerLocation || !ContactNumber || !Pincode || !State || !BillingAddress) {
       return res.status(400).json({
         success: false,
         message: "CustomerName, CustomerLocation, and ContactNumber are required",
@@ -55,6 +58,9 @@ const createNewCustomer = async (req, res) => {
       ContactNumber,
       Email,
       Remarks,
+      Pincode,
+      State,
+      BillingAddress,
     });
 
     res.status(201).json({
