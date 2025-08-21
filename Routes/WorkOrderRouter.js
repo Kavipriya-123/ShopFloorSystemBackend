@@ -13,9 +13,9 @@ router.get("/all", getWorkOrders);
 router.post("/create", createWorkOrder);
 
 // Update work order by WorkOrderNo
-router.put("/:workOrderNo", updateWorkOrder);
+router.put("/:id", updateWorkOrder);
 
 // Delete work order by WorkOrderNo
-router.delete("/:workOrderNo", deleteWorkOrder);
+router.delete("/:id", deleteWorkOrder);
 
 module.exports = router;
