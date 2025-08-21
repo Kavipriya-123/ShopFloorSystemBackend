@@ -26,6 +26,21 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING,
         allowNull: false,
       },
+      Pincode:{
+        type:DataTypes.STRING,
+        allowNull:false,
+
+      },
+      State:{
+        type: DataTypes.STRING,
+        allowNull: false,
+
+      },
+      BillingAddress: {
+        type: DataTypes.TEXT,
+        allowNull: false,
+
+      },
       Email: {
         type: DataTypes.STRING,
         allowNull: true,

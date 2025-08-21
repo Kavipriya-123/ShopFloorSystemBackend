@@ -1,44 +1,62 @@
-const { WorkOrder } = require("../../ORM/models");
+"use strict";
 
+// Import necessary models and the sequelize instance for transactions
+const { WorkOrders, WorkOrderItem, sequelize } = require("../../ORM/models");
+
+/**
+ * Deletes a Work Order and all of its associated Work Order Items.
+ * This operation is wrapped in a transaction to ensure atomicity.
+ */
 const deleteWorkOrder = async (req, res) => {
+  // The WorkOrderNo is passed as a URL parameter (e.g., /workorders/WO202508001)
+  const { id: workOrderNo } = req.params;
+
+  // Start a managed database transaction.
+  const t = await sequelize.transaction();
+
   try {
-    const { workOrderNo } = req.params;
+    // ## 1. Find the Work Order to Delete
+    const workOrder = await WorkOrders.findByPk(workOrderNo, { transaction: t });
 
-    if (!workOrderNo) {
-      return res.status(400).json({
-        success: false,
-        message: 'Work order number is required'
-      });
-    }
-
-    const workOrder = await WorkOrder.findByPk(workOrderNo);
+    // If the work order doesn't exist, there's nothing to delete.
     if (!workOrder) {
+      await t.rollback(); // Rollback the transaction
       return res.status(404).json({
         success: false,
-        message: 'Work order not found'
+        message: "Work Order not found.",
       });
     }
 
-    // Prevent deletion of completed work orders
-    if (workOrder.Status === 'Completed') {
-      return res.status(400).json({
-        success: false,
-        message: 'Cannot delete completed work orders'
-      });
-    }
+    // ## 2. Delete Associated Work Order Items
+    // This is the cascading delete logic. We remove all children first.
+    await WorkOrderItem.destroy({
+      where: { WorkOrderId: workOrderNo },
+      transaction: t,
+    });
 
-    await workOrder.destroy();
+    // ## 3. Delete the Main Work Order Record
+    // ----------------------------------------
+    await workOrder.destroy({ transaction: t });
 
+    // If all operations were successful, commit the transaction.
+    await t.commit();
+
+    // ## 4. Send Success Response
+    // ----------------------------
     res.status(200).json({
       success: true,
-      message: 'Work order deleted successfully'
+      message: `Work Order ${workOrderNo} and all its items have been deleted successfully.`,
     });
+
   } catch (error) {
-    console.error('Error deleting work order:', error);
+    // If any operation fails, roll back all changes.
+    await t.rollback();
+
+    console.error("Error deleting Work Order:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to delete work order',
-      error: error.message
+      message: "Failed to delete Work Order due to a server error.",
+      error: error.message,
     });
   }
 };

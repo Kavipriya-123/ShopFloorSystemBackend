@@ -1,63 +1,56 @@
-const { WorkOrder } = require("../../ORM/models");
-const { Op } = require("sequelize");
+"use strict";
 
-const getWorkOrders = async (req, res) => {
+// Import necessary models
+const { WorkOrders,WorkOrderItem, Products, Customers } = require("../../ORM/models");
+
+/**
+ * Retrieves all Work Orders from the database, including associated
+ * Product and Customer information needed for the frontend display.
+ */
+const getAllWorkOrders = async (req, res) => {
   try {
-    const { 
-      workOrderNo,
-      status,
-      priority,
-      startDate,
-      endDate,
-      page = 1,
-      limit = 20
-    } = req.query;
-
-    const where = {};
-    
-    if (workOrderNo) where.WorkOrderNo = { [Op.like]: `%${workOrderNo}%` };
-    if (status) where.Status = status;
-    if (priority) where.Priority = priority;
-    
-    if (startDate || endDate) {
-      where.StartDate = {};
-      if (startDate) where.StartDate[Op.gte] = new Date(startDate);
-      if (endDate) where.StartDate[Op.lte] = new Date(endDate);
-    }
-
-    const offset = (page - 1) * limit;
-    const totalCount = await WorkOrder.count({ where });
-
-    const workOrders = await WorkOrder.findAll({
-      where,
-      order: [
-        ['Priority', 'ASC'],
-        ['StartDate', 'ASC']
-      ],
-      limit: parseInt(limit),
-      offset,
+    const workOrders = await WorkOrders.findAll({
+      // Eager loading: Include associated models in the query
+      // This is essential for your frontend grid which uses 'Product.Name' and 'Customer.CustomerName'
       include: [
-        { association: 'CreatedByEmployee', attributes: ['EmployeesId', 'Name'] },
-        { association: 'UpdatedByEmployee', attributes: ['EmployeesId', 'Name'] }
-      ]
+        {
+          model: Products,
+          as: "Product", // This 'as' alias must match the one in your WorkOrders model association
+          attributes: ["Name"], // We only need the product name for the grid
+        },
+        {
+          model: Customers,
+          as: "Customer", // This 'as' alias must match the one in your model
+          attributes: ["CustomerName"], // We only need the customer name
+        },
+        {
+          model: WorkOrderItem,
+          as: "items", // This alias must match the 'hasMany' association in your WorkOrders model
+        }
+      ],
+      // Optional: Order the results, e.g., by the most recently created
+      order: [["CreatedAt", "DESC"]],
     });
 
+    // ## 2. Send Success Response
+    // ----------------------------
     res.status(200).json({
       success: true,
+      message: "Work Orders retrieved successfully",
       count: workOrders.length,
-      total: totalCount,
-      page: parseInt(page),
-      totalPages: Math.ceil(totalCount / limit),
-      data: workOrders
+      data: workOrders,
     });
+    
   } catch (error) {
-    console.error('Error fetching work orders:', error);
+    // ## 3. Handle Errors
+    // --------------------
+    console.error("Error fetching Work Orders:", error);
     res.status(500).json({
       success: false,
-      message: 'Failed to fetch work orders',
-      error: error.message
+      message: "Failed to retrieve Work Orders due to a server error.",
+      error: error.message,
     });
   }
 };
 
-module.exports = getWorkOrders;
+module.exports = getAllWorkOrders;

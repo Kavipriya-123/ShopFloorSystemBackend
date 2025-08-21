@@ -10,6 +10,9 @@ const updateCustomer = async (req, res) => {
       ContactNumber,
       Email,
       Remarks,
+      Pincode,
+      State,
+      BillingAddress,
     } = req.body;
 
     // Find existing customer
@@ -61,6 +64,9 @@ const updateCustomer = async (req, res) => {
       ContactNumber: ContactNumber ?? customer.ContactNumber,
       Email: Email ?? customer.Email,
       Remarks: Remarks ?? customer.Remarks,
+      Pincode: Pincode ?? customer.Pincode,
+      State: State ?? customer.State,
+      BillingAddress: BillingAddress ?? customer.BillingAddress,
     });
 
     res.status(200).json({
