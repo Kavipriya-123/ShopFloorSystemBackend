@@ -1,7 +1,8 @@
-# A client file to test Work Order API endpoints.
+# A client file to test API endpoints.
 # Make sure your server is running and update the port if necessary.
 @hostname = http://localhost:8090
 @api_path = /workorders/create
+@purchase_order_api = /purchaseorders
 
 ###
 # @name createWorkOrderSuccess
@@ -65,3 +66,17 @@ Content-Type: application/json
   "CreatedBy": 506
   // "items" array is intentionally missing to trigger validation error
 }
+
+###
+# @name getPurchaseOrderById
+# GET a specific Purchase Order by ID
+# This request retrieves a purchase order with ID 1
+GET {{hostname}}{{purchase_order_api}}/1
+Content-Type: application/json
+
+###
+# @name getPurchaseOrderByIdNotFound
+# GET a Purchase Order with non-existent ID
+# This request should return 404 Not Found
+GET {{hostname}}{{purchase_order_api}}/9999
+Content-Type: application/json
