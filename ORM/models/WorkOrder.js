@@ -85,19 +85,19 @@ module.exports = (sequelize, DataTypes) => {
       updatedAt: "UpdatedAt",
       hooks: {
         beforeCreate: async (workOrder) => {
-          // Generate WorkOrderNo if not provided
           if (workOrder.WorkOrderNo) return;
 
           const now = new Date();
-          const year = now.getFullYear();
-          const month = (now.getMonth() + 1).toString().padStart(2, "0");
-          const monthYear = `${year}${month}`;
-          const prefix = `WO${monthYear}`;
+          const year = now.getFullYear().toString().slice(-2); // e.g., "25"
+          const nextYear = (now.getFullYear() + 1).toString().slice(-2); // e.g., "26"
+          const month = (now.getMonth() + 1).toString().padStart(2, "0"); // e.g., "08"
+
+          const prefix = `WO${year}${nextYear}${month}`;
 
           try {
-            // Try to use sequence table
+            // Try using sequence table
             const [sequence] = await sequelize.models.WorkOrderSequence.findOrCreate({
-              where: { MonthYear: monthYear },
+              where: { MonthYear: `${year}${nextYear}${month}` },
               defaults: { CurrentValue: 0 },
             });
             sequence.CurrentValue += 1;
@@ -105,7 +105,7 @@ module.exports = (sequelize, DataTypes) => {
             workOrder.WorkOrderNo = `${prefix}${sequence.CurrentValue.toString().padStart(3, "0")}`;
           } catch (error) {
             // Fallback: get last WO number
-            const lastWO = await WorkOrders.findOne({ // ✓ Fixed: Use WorkOrders instead of WorkOrder
+            const lastWO = await WorkOrders.findOne({
               where: { WorkOrderNo: { [Op.like]: `${prefix}%` } },
               order: [["WorkOrderNo", "DESC"]],
               raw: true,
@@ -115,9 +115,10 @@ module.exports = (sequelize, DataTypes) => {
               const lastSeq = parseInt(lastWO.WorkOrderNo.replace(prefix, ""));
               if (!isNaN(lastSeq)) sequence = lastSeq + 1;
             }
-            workOrder.WorkOrderNo = `${prefix}${sequence.toString().padStart(3, "0")}`;
+            workOrder.WorkOrderNo = `${prefix}${sequence.toString().padStart(2, "0")}`;
           }
         },
+
         beforeUpdate: async (workOrder) => {
           // Ensure WorkOrderNo is not changed
           if (workOrder.changed("WorkOrderNo")) {
