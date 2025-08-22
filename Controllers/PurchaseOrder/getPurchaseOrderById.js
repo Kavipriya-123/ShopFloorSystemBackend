@@ -1,4 +1,11 @@
-const { PurchaseOrders, Enquiries, PurchaseRequests, WorkOrders, Suppliers, Employees } = require("../../ORM/models");
+const {
+  PurchaseOrders,
+  Enquiries,
+  PurchaseRequests,
+  WorkOrders,
+  Suppliers,
+  Employees,
+} = require("../../ORM/models");
 
 const getPurchaseOrderById = async (req, res) => {
   try {
@@ -9,34 +16,34 @@ const getPurchaseOrderById = async (req, res) => {
         {
           model: Enquiries,
           as: "Enquiry",
-          attributes: ["EnquiryNumber", "CustomerId", "EnquiryDate"]
+          attributes: ["EnquiryNumber", "CustomerId", "Date"],
         },
         {
           model: PurchaseRequests,
           as: "PurchaseRequest",
-          attributes: ["PrfId", "PartCode", "PartDescription", "Quantity"]
+          attributes: ["PrfId", "PartCode", "PartDescription", "Quantity"],
         },
         {
           model: WorkOrders,
           as: "WorkOrder",
-          attributes: ["WorkOrderNo", "ProductId", "Quantity", "DueDate"]
+          attributes: ["WorkOrderNo", "ProductId", "Quantity", "DueDate"],
         },
         {
           model: Suppliers,
           as: "Supplier",
-          attributes: ["SupplierId", "SupplierName", "ContactNumber"]
+          attributes: ["SupplierId", "SupplierName", "ContactNumber"],
         },
         {
           model: Employees,
           as: "Creator",
-          attributes: ["EmployeesId", "Name", "Email"]
+          attributes: ["EmployeesId", "Name", "Email"],
         },
         {
           model: Employees,
           as: "Updater",
-          attributes: ["EmployeesId", "Name", "Email"]
-        }
-      ]
+          attributes: ["EmployeesId", "Name", "Email"],
+        },
+      ],
     });
 
     if (!purchaseOrder) {
@@ -45,7 +52,7 @@ const getPurchaseOrderById = async (req, res) => {
 
     res.status(200).json({
       message: "Purchase order retrieved successfully",
-      data: purchaseOrder
+      data: purchaseOrder,
     });
   } catch (error) {
     console.error("Error fetching purchase order:", error);

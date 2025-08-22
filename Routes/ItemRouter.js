@@ -8,6 +8,7 @@ const updateItem = require("../Controllers/Item/updateItem");
 const deleteItem = require("../Controllers/Item/deleteItem");
 const getItemById = require("../Controllers/Item/getItemById");
 const getItemsByQuotationId = require("../Controllers/Item/getItemsByQuotationId");
+const getItemsByPOId = require("../Controllers/Item/getItemsByPOId");
 
 // Routes
 // Get all items with optional filters
@@ -15,6 +16,9 @@ router.get("/all", getAllItems);
 
 // Get all items by quotation ID
 router.get("/quotation/:quotationId", getItemsByQuotationId);
+
+// Get all items by purchase order ID
+router.get("/purchaseorder/:poId", getItemsByPOId);
 
 // Get item by ID
 router.get("/:itemId", getItemById);
