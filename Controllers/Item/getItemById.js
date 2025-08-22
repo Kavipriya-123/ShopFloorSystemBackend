@@ -1,4 +1,8 @@
-const { Items, Quotations } = require("../../ORM/models");
+const {
+  Items,
+  Quotations,
+  PurchaseOrderFromCustomer,
+} = require("../../ORM/models");
 
 const getItemById = async (req, res) => {
   try {
@@ -26,6 +30,20 @@ const getItemById = async (req, res) => {
             "DealStatus",
             "OrderConfirmation",
           ],
+        },
+        {
+          model: PurchaseOrderFromCustomer,
+          as: "Purchase Order",
+          attributes: [
+            "PoId",
+            "CustomerId",
+            "SupplierId",
+            "GrandTotal",
+            "TaxAmount",
+            "DealStatus",
+            "OrderConfirmation",
+          ],
+          required: false,
         },
       ],
     });

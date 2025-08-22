@@ -1,9 +1,14 @@
-const { Items, Quotations } = require("../../ORM/models");
+const {
+  Items,
+  Quotations,
+  PurchaseOrderFromCustomer,
+} = require("../../ORM/models");
 
 const createNewItem = async (req, res) => {
   try {
     const {
       QuotationId,
+      POId, // Optional field
       ItemName,
       ItemDescription,
       Code,
@@ -87,9 +92,21 @@ const createNewItem = async (req, res) => {
       });
     }
 
+    // If POId is provided, validate that the purchase order exists
+    if (POId) {
+      const purchaseOrder = await PurchaseOrderFromCustomer.findByPk(POId);
+      if (!purchaseOrder) {
+        return res.status(404).json({
+          success: false,
+          message: "Purchase Order not found",
+        });
+      }
+    }
+
     // Create new item
     const newItem = await Items.create({
       QuotationId,
+      POId, // Include POId (can be null)
       ItemName,
       ItemDescription,
       Code,
@@ -100,21 +117,41 @@ const createNewItem = async (req, res) => {
       PriceBeforeTax,
     });
 
-    // Fetch the created item with quotation details
+    // Prepare includes array
+    const includes = [
+      {
+        model: Quotations,
+        as: "Quotation",
+        attributes: [
+          "QId",
+          "CustomerId",
+          "GrandTotal",
+          "TaxAmount",
+          "DealStatus",
+        ],
+      },
+    ];
+
+    // Add Purchase Order include if POId exists
+    if (POId) {
+      includes.push({
+        model: PurchaseOrderFromCustomer,
+        as: "Purchase Order",
+        attributes: [
+          "PoId",
+          "CustomerId",
+          "SupplierId",
+          "GrandTotal",
+          "TaxAmount",
+          "DealStatus",
+          "OrderConfirmation",
+        ],
+      });
+    }
+
+    // Fetch the created item with details
     const itemWithDetails = await Items.findByPk(newItem.ItemId, {
-      include: [
-        {
-          model: Quotations,
-          as: "Quotation",
-          attributes: [
-            "QId",
-            "CustomerId",
-            "GrandTotal",
-            "TaxAmount",
-            "DealStatus",
-          ],
-        },
-      ],
+      include: includes,
     });
 
     res.status(201).json({

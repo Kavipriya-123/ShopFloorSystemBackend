@@ -16,6 +16,10 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING,
         allowNull: false,
       },
+      POId: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
       ItemName: {
         type: DataTypes.STRING,
         allowNull: false,
@@ -64,6 +68,10 @@ module.exports = (sequelize, DataTypes) => {
     items.belongsTo(models.Quotations, {
       foreignKey: "QuotationId",
       as: "Quotation",
+    });
+    items.belongsTo(models.PurchaseOrderFromCustomer, {
+      foreignKey: "POId",
+      as: "Purchase Order",
     });
   };
   return items;

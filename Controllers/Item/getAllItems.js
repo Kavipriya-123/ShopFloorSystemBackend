@@ -1,4 +1,8 @@
-const { Items, Quotations } = require("../../ORM/models");
+const {
+  Items,
+  Quotations,
+  PurchaseOrderFromCustomer,
+} = require("../../ORM/models");
 const { Op } = require("sequelize");
 
 const getAllItems = async (req, res) => {
@@ -36,6 +40,20 @@ const getAllItems = async (req, res) => {
             "GrandTotal",
             "TaxAmount",
             "DealStatus",
+          ],
+          required: false,
+        },
+        {
+          model: PurchaseOrderFromCustomer,
+          as: "Purchase Order",
+          attributes: [
+            "PoId",
+            "CustomerId",
+            "SupplierId",
+            "GrandTotal",
+            "TaxAmount",
+            "DealStatus",
+            "OrderConfirmation",
           ],
           required: false,
         },

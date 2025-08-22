@@ -1,10 +1,15 @@
-const { Items, Quotations } = require("../../ORM/models");
+const {
+  Items,
+  Quotations,
+  PurchaseOrderFromCustomer,
+} = require("../../ORM/models");
 
 const updateItem = async (req, res) => {
   try {
     const { itemId } = req.params;
     const {
       QuotationId,
+      POId, // Optional field
       ItemName,
       ItemDescription,
       Code,
@@ -61,9 +66,21 @@ const updateItem = async (req, res) => {
       }
     }
 
+    // If POId is provided, verify the purchase order exists
+    if (POId) {
+      const purchaseOrder = await PurchaseOrderFromCustomer.findByPk(POId);
+      if (!purchaseOrder) {
+        return res.status(404).json({
+          success: false,
+          message: "Purchase Order not found",
+        });
+      }
+    }
+
     // Prepare update data
     const updateData = {};
     if (QuotationId) updateData.QuotationId = QuotationId;
+    if (POId !== undefined) updateData.POId = POId; // Allow setting to null
     if (ItemName !== undefined) updateData.ItemName = ItemName;
     if (ItemDescription !== undefined)
       updateData.ItemDescription = ItemDescription;
@@ -80,7 +97,7 @@ const updateItem = async (req, res) => {
       where: { ItemId: itemId },
     });
 
-    // Fetch the updated item with quotation details
+    // Fetch the updated item with quotation and purchase order details
     const updatedItem = await Items.findByPk(itemId, {
       include: [
         {
@@ -93,6 +110,20 @@ const updateItem = async (req, res) => {
             "TaxAmount",
             "DealStatus",
           ],
+        },
+        {
+          model: PurchaseOrderFromCustomer,
+          as: "Purchase Order",
+          attributes: [
+            "PoId",
+            "CustomerId",
+            "SupplierId",
+            "GrandTotal",
+            "TaxAmount",
+            "DealStatus",
+            "OrderConfirmation",
+          ],
+          required: false,
         },
       ],
     });

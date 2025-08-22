@@ -1,4 +1,8 @@
-const { Items, Quotations } = require("../../ORM/models");
+const {
+  Items,
+  Quotations,
+  PurchaseOrderFromCustomer,
+} = require("../../ORM/models");
 
 const deleteItem = async (req, res) => {
   try {
@@ -25,6 +29,20 @@ const deleteItem = async (req, res) => {
             "TaxAmount",
             "DealStatus",
           ],
+        },
+        {
+          model: PurchaseOrderFromCustomer,
+          as: "Purchase Order",
+          attributes: [
+            "PoId",
+            "CustomerId",
+            "SupplierId",
+            "GrandTotal",
+            "TaxAmount",
+            "DealStatus",
+            "OrderConfirmation",
+          ],
+          required: false,
         },
       ],
     });
