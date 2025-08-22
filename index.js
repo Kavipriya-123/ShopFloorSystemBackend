@@ -46,7 +46,7 @@ app.use("/quotations", quotationRouter);
 /*----------------------Item API------------------------ */
 app.use("/items", itemRouter);
 
-app.use("/workorders", workOrderRouter);
+// app.use("/workorders", workOrderRouter);
 
 /*----------------------Role API------------------------ */
 app.use("/role", roleRouter);
@@ -71,5 +71,5 @@ db.sequelize
     });
   })
   .catch((e) => {
-    console.log("❌ Error syncing sequelize with database", e.message);
+    console.log("❌ Error : ", e.message);
   });
