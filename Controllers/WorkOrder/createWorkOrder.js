@@ -4,16 +4,17 @@
 const { WorkOrders, WorkOrderItem, sequelize } = require("../../ORM/models");
 
 /**
- * Creates a new Work Order and its associated line items.
- * Validates that ProductId is present only for 'Manufacturing' type work orders.
- */
+ * Creates a new Work Order and its associated line items.
+ * It now correctly routes the purchase order ID to either 'PurchaseOrderId'
+ * or 'PurchaseOrderFromCustomerId' based on the 'TypeOfWorkOrder'.
+ */
 const createWorkOrder = async (req, res) => {
   const t = await sequelize.transaction();
 
   try {
     const { items, ...workOrderData } = req.body;
-    
-    // Destructure all fields needed for validation
+
+    // Destructure all fields from the main work order data
     const {
       TypeOfWorkOrder,
       ProductId,
@@ -21,11 +22,14 @@ const createWorkOrder = async (req, res) => {
       StartDate,
       EndDate,
       CreatedBy,
+      // Assume the client sends a single field for the PO ID, e.g., 'purchaseOrderId'
+      PurchaseOrderId 
     } = workOrderData;
 
-    // ## 1. Modified Validation Logic
-    // -------------------------------
-    // Basic fields that are always required
+    const purchaseOrderId = PurchaseOrderId; // Temporary field from client
+
+    // ## 1. Validation Logic (No changes needed here)
+    // ------------------------------------------------
     if (!TypeOfWorkOrder || !CustomerId || !StartDate || !EndDate || !CreatedBy) {
       await t.rollback();
       return res.status(400).json({
@@ -34,7 +38,6 @@ const createWorkOrder = async (req, res) => {
       });
     }
 
-    // Conditional validation for ProductId based on the TypeOfWorkOrder
     if (TypeOfWorkOrder === 'Manufacturing' && !ProductId) {
       await t.rollback();
       return res.status(400).json({
@@ -43,7 +46,6 @@ const createWorkOrder = async (req, res) => {
       });
     }
     
-    // Item validation remains the same
     if (!items || !Array.isArray(items) || items.length === 0) {
       await t.rollback();
       return res.status(400).json({
@@ -52,13 +54,32 @@ const createWorkOrder = async (req, res) => {
       });
     }
 
-    // ## 2. Create the Main Work Order
-    // The 'beforeCreate' hook in your model will automatically generate the 'WorkOrderNo'.
-    const newWorkOrder = await WorkOrders.create(workOrderData, {
+    // ## 2. Prepare Data for Creation (NEW LOGIC)
+    // ---------------------------------------------
+    // This block correctly assigns the incoming purchaseOrderId to the right database column.
+    const dataToCreate = { ...workOrderData };
+    delete dataToCreate.purchaseOrderId; // Remove the temporary field before creation
+
+    if (purchaseOrderId) {
+      if (TypeOfWorkOrder === 'Service') {
+        dataToCreate.PurchaseOrderFromCustomerId = purchaseOrderId;
+        dataToCreate.PurchaseOrderId = null; // Ensure the other FK is null
+      } else { // Default case for 'Manufacturing' and any other types
+        dataToCreate.PurchaseOrderId = purchaseOrderId;
+        dataToCreate.PurchaseOrderFromCustomerId = null; // Ensure the other FK is null
+      }
+    }
+    
+    // ## 3. Create the Main Work Order
+    // ---------------------------------
+    // We now use the 'dataToCreate' object which has the correctly assigned FK.
+    // The 'beforeCreate' hook will still generate the 'WorkOrderNo' automatically.
+    const newWorkOrder = await WorkOrders.create(dataToCreate, {
       transaction: t,
     });
 
-    // ## 3. Prepare and Create Work Order Items
+    // ## 4. Prepare and Create Work Order Items (No changes needed here)
+    // -----------------------------------------------------------------
     const workOrderItemsData = items.map((item) => {
       if (!item.Description || item.Quantity == null || item.Rate == null || item.Amount == null) {
           throw new Error("Each item must have Description, Quantity, Rate, and Amount.");
@@ -78,7 +99,8 @@ const createWorkOrder = async (req, res) => {
     // If successful, commit the transaction.
     await t.commit();
 
-    // ## 4. Send Success Response
+    // ## 5. Send Success Response (No changes needed here)
+    // -----------------------------------------------------
     res.status(201).json({
       success: true,
       message: "Work Order and items created successfully!",

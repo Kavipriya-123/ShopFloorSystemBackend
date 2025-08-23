@@ -30,7 +30,11 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: 2,
       },
       PurchaseOrderId:{
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      PurchaseOrderFromCustomerId:{
+        type: DataTypes.STRING,
         allowNull: true,
       },
       Hsn_SacCode:{
@@ -166,6 +170,13 @@ module.exports = (sequelize, DataTypes) => {
       console.log('✓ PurchaseOrders association created');
     } else {
       console.log('✗ PurchaseOrders model not found');
+    }
+
+    if (models.PurchaseOrderFromCustomer) {
+      WorkOrders.belongsTo(models.PurchaseOrderFromCustomer, { foreignKey: "PurchaseOrderFromCustomerId", as: "PurchaseOrderFromCustomer" });
+      console.log('✓ PurchaseOrderFromCustomer association created');
+    } else {
+      console.log('✗ PurchaseOrderFromCustomer model not found');
     }
     
     // ✓ The issue: Your Quotations model returns 'quotations' (lowercase)
