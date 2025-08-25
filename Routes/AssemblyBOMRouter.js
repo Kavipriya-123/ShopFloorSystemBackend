@@ -1,21 +1,17 @@
-const express = require("express");
+
+const express = require('express');
 const router = express.Router();
 
-const getAllAssemblyBOMs = require("../Controllers/AssemblyBOM/getAllAssemblyBOMs");
-const getAssemblyBOMById = require("../Controllers/AssemblyBOM/getAssemblyBOMById");
-const createAssemblyBOM = require("../Controllers/AssemblyBOM/createAssemblyBOM");
-const updateAssemblyBOM = require("../Controllers/AssemblyBOM/updateAssemblyBOM");
-const deleteAssemblyBOM = require("../Controllers/AssemblyBOM/deleteAssemblyBOM");
+const createAssemblyBOM = require('../Controllers/AssemblyBOM/createAssemblyBOM');
+const deleteAssemblyBOM = require('../Controllers/AssemblyBOM/deleteAssemblyBOM');
+const getAllAssemblyBOMs = require('../Controllers/AssemblyBOM/getAllAssemblyBOMs');
+const getAssemblyBOMById = require('../Controllers/AssemblyBOM/getAssemblyBOMById');
+const updateAssemblyBOM = require('../Controllers/AssemblyBOM/updateAssemblyBOM');
 
-// GET all Assembly BOMs
-router.get("/all", getAllAssemblyBOMs);
-// GET Assembly BOM by ID
-router.get("/:bomId", getAssemblyBOMById);
-// CREATE new Assembly BOM
-router.post("/create", createAssemblyBOM);
-// UPDATE Assembly BOM
-router.put("/:bomId", updateAssemblyBOM);
-// DELETE Assembly BOM
-router.delete("/:bomId", deleteAssemblyBOM);
+router.post('/create', createAssemblyBOM);
+router.get('/all', getAllAssemblyBOMs);
+router.get('/:bomId', getAssemblyBOMById);
+router.put('/:bomId', updateAssemblyBOM);
+router.delete('/:bomId', deleteAssemblyBOM);
 
 module.exports = router;
