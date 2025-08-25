@@ -44,18 +44,14 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      TaxId: {
-        type: DataTypes.INTEGER,
+      CGST: {
+        type: DataTypes.STRING,
         allowNull: false,
       },
-      // CGST: {
-      //   type: DataTypes.STRING,
-      //   allowNull: false,
-      // },
-      // SGST: {
-      //   type: DataTypes.STRING,
-      //   allowNull: false,
-      // },
+      SGST: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
       PriceBeforeTax: {
         type: DataTypes.INTEGER,
         allowNull: false,
@@ -65,10 +61,6 @@ module.exports = (sequelize, DataTypes) => {
   );
 
   items.associate = function (models) {
-    items.belongsTo(models.Tax, {
-      foreignKey: "TaxId",
-      as: "Tax",
-    });
     items.belongsTo(models.Quotations, {
       foreignKey: "QuotationId",
       as: "Quotation",
