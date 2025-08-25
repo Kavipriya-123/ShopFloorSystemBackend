@@ -1,60 +1,87 @@
+
+// models/assemblyPart.js
+'use strict';
+
 module.exports = (sequelize, DataTypes) => {
-  const AssemblyPart = sequelize.define(
-    "AssemblyParts",
-    {
-      PartId: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        primaryKey: true,
-        autoIncrement: true,
-      },
-      BOMId: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-      },
-      PartNo: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-      },
-      Description: {
-        type: DataTypes.TEXT,
-        allowNull: true,
-      },
-      Qty: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-      },
-      UOM: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-      },
-      Type: {
-        type: DataTypes.STRING,
-        allowNull: false,
-      },
-      ProductCode: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-      },
-      CATCode: {
-        type: DataTypes.STRING,
-        allowNull: false,
-      },
-      Remarks: {
-        type: DataTypes.TEXT,
-        allowNull: true,
-      },
-    },
-    {
-      tableName: "AssemblyParts",
-      timestamps: false,
-    }
-  );
-  AssemblyPart.associate = function (models) {
-    AssemblyPart.belongsTo(models.AssemblyBOMs, {
-      foreignKey: "BOMId",
-      as: "AssemblyBOM",
+    // Define the AssemblyPart model which corresponds to the 'AssemblyParts' table.
+    const AssemblyParts = sequelize.define('AssemblyParts', {
+        // Primary Key: A unique identifier for each part entry.
+        PartId: {
+            type: DataTypes.INTEGER,
+            autoIncrement: true,
+            primaryKey: true,
+            allowNull: false,
+            field: 'PartId'
+        },
+        // Foreign Key is defined in the association below.
+            AssemblyBomId: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            field: 'AssemblyBomId',
+            references: {
+                model: 'AssemblyBOMs',  // Match exact table name casing
+                key: 'BOMId'
+            }
+        },
+        SiNo: {
+            type: DataTypes.STRING,
+            allowNull: true,
+            field: 'SiNo'
+        },
+        DrawingPartNo: {
+            type: DataTypes.STRING,
+            allowNull: true,
+            field: 'DrawingPartNo'
+        },
+        Description: {
+            type: DataTypes.STRING,
+            allowNull: true,
+            field: 'Description'
+        },
+        QtyAsly: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+            field: 'QtyAsly'
+        },
+        Uom: {
+            type: DataTypes.STRING,
+            allowNull: true,
+            field: 'UOM'
+        },
+        Type: {
+            type: DataTypes.STRING,
+            allowNull: true,
+            field: 'Type'
+        },
+        ProductCode: {
+            type: DataTypes.STRING,
+            allowNull: true,
+            field: 'ProductCode'
+        },
+        CatCode: {
+            type: DataTypes.STRING,
+            allowNull: true,
+            field: 'CATCode'
+        },
+        Remarks: {
+            type: DataTypes.STRING,
+            allowNull: true,
+            field: 'Remarks'
+        },
+    }, {
+        tableName: 'AssemblyParts',
+        timestamps: false
     });
-  };
-  return AssemblyPart;
+
+    // Define associations
+    AssemblyParts.associate = function(models) {
+        // An AssemblyPart belongs to one AssemblyBom.
+        AssemblyParts.belongsTo(models.AssemblyBOMs, {
+            foreignKey: 'AssemblyBomId',
+            targetKey: 'BomId',
+            onDelete: 'CASCADE'
+        });
+    };
+
+    return AssemblyParts;
 };
