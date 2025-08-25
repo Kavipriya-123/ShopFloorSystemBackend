@@ -42,6 +42,7 @@ const getItemsByQuotationId = async (req, res) => {
             "TaxAmount",
             "DealStatus",
             "OrderConfirmation",
+            "ShippingAddress",
           ],
         },
         {

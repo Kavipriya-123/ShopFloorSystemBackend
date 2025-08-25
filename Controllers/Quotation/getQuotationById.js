@@ -20,6 +20,9 @@ const getQuotationById = async (req, res) => {
 
     // Fetch quotation with details
     const quotation = await Quotations.findByPk(quotationId, {
+      attributes: {
+        include: ["ShippingAddress"],
+      },
       include: [
         {
           model: Customers,
