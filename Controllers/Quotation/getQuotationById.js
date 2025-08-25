@@ -38,7 +38,13 @@ const getQuotationById = async (req, res) => {
         {
           model: Suppliers,
           as: "Supplier",
-          attributes: ["SupplierId", "SupplierName"],
+          attributes: [
+            "SupplierId",
+            "SupplierName",
+            "SupplierLocation",
+            "ContactNumber",
+            "Email",
+          ],
         },
         {
           model: Enquiries,
