@@ -44,8 +44,8 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      Tax: {
-        type: DataTypes.STRING,
+      TaxId: {
+        type: DataTypes.INTEGER,
         allowNull: false,
       },
       // CGST: {
@@ -65,6 +65,10 @@ module.exports = (sequelize, DataTypes) => {
   );
 
   items.associate = function (models) {
+    items.belongsTo(models.Tax, {
+      foreignKey: "TaxId",
+      as: "Tax",
+    });
     items.belongsTo(models.Quotations, {
       foreignKey: "QuotationId",
       as: "Quotation",
