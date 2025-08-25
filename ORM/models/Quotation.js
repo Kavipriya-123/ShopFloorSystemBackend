@@ -68,6 +68,10 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
+      ShippingAddress: {
+        type: DataTypes.TEXT,
+        allowNull: false,
+      },
     },
     {
       tableName: "Quotations",
