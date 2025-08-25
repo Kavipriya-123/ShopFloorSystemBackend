@@ -24,6 +24,7 @@ const createNewQuotation = async (req, res) => {
       DealStatus,
       DealOwner,
       CreatedBy,
+      ShippingAddress,
     } = req.body;
 
     // Validate required fields
@@ -59,6 +60,48 @@ const createNewQuotation = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Grand Total is required",
+      });
+    }
+    if (!GrandTotal) {
+      return res.status(400).json({
+        success: false,
+        message: "Grand Total is required",
+      });
+    }
+    if (!TaxAmount) {
+      return res.status(400).json({
+        success: false,
+        message: "Tax Amount is required",
+      });
+    }
+    if (!OrderConfirmation) {
+      return res.status(400).json({
+        success: false,
+        message: "Order Confirmation is required",
+      });
+    }
+    if (!DealStatus) {
+      return res.status(400).json({
+        success: false,
+        message: "Deal Status is required",
+      });
+    }
+    if (!DealOwner) {
+      return res.status(400).json({
+        success: false,
+        message: "Deal Owner is required",
+      });
+    }
+    if (!CreatedBy) {
+      return res.status(400).json({
+        success: false,
+        message: "Created By is required",
+      });
+    }
+    if (!ShippingAddress) {
+      return res.status(400).json({
+        success: false,
+        message: "Shipping Address is required",
       });
     }
 
@@ -146,6 +189,7 @@ const createNewQuotation = async (req, res) => {
       DealStatus,
       DealOwner,
       CreatedBy,
+      ShippingAddress,
     });
 
     // Fetch the created quotation with details

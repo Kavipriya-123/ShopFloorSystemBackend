@@ -23,6 +23,7 @@ const updateQuotation = async (req, res) => {
       OrderConfirmation,
       DealStatus,
       DealOwner,
+      ShippingAddress,
     } = req.body;
 
     // Validate quotation ID
@@ -56,7 +57,8 @@ const updateQuotation = async (req, res) => {
       !TaxAmount &&
       !OrderConfirmation &&
       !DealStatus &&
-      !DealOwner
+      !DealOwner &&
+      !ShippingAddress
     ) {
       return res.status(400).json({
         success: false,
@@ -111,6 +113,8 @@ const updateQuotation = async (req, res) => {
     if (OrderConfirmation) updateData.OrderConfirmation = OrderConfirmation;
     if (DealStatus) updateData.DealStatus = DealStatus;
     if (DealOwner) updateData.DealOwner = DealOwner;
+    if (ShippingAddress !== undefined)
+      updateData.ShippingAddress = ShippingAddress;
 
     // Update the quotation
     await Quotations.update(updateData, {
@@ -119,6 +123,9 @@ const updateQuotation = async (req, res) => {
 
     // Fetch the updated quotation with details
     const updatedQuotation = await Quotations.findByPk(quotationId, {
+      attributes: {
+        include: ["ShippingAddress"],
+      },
       include: [
         {
           model: Customers,

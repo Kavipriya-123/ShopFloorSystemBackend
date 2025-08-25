@@ -34,6 +34,9 @@ const getAllQuotations = async (req, res) => {
     const quotations = await Quotations.findAll({
       where,
       order: [["CreatedAt", "DESC"]],
+      attributes: {
+        include: ["ShippingAddress"],
+      },
       include: [
         {
           model: Customers,
@@ -50,7 +53,13 @@ const getAllQuotations = async (req, res) => {
         {
           model: Suppliers,
           as: "Supplier",
-          attributes: ["SupplierId", "SupplierName"],
+          attributes: [
+            "SupplierId",
+            "SupplierName",
+            "SupplierLocation",
+            "ContactNumber",
+            "Email",
+          ],
           required: false,
         },
         {
