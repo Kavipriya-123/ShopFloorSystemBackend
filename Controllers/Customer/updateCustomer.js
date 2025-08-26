@@ -13,6 +13,10 @@ const updateCustomer = async (req, res) => {
       Pincode,
       State,
       BillingAddress,
+      ShippingAddress,
+      GSTNumber,
+      SGST,
+      CGST, 
     } = req.body;
 
     // Find existing customer
@@ -67,6 +71,10 @@ const updateCustomer = async (req, res) => {
       Pincode: Pincode ?? customer.Pincode,
       State: State ?? customer.State,
       BillingAddress: BillingAddress ?? customer.BillingAddress,
+      ShippingAddress: ShippingAddress ?? customer.ShippingAddress,
+      GSTNumber: GSTNumber ?? customer.GSTNumber,
+      SGST: SGST ?? customer.SGST,
+      CGST: CGST ?? customer.CGST,
     });
 
     res.status(200).json({
