@@ -12,15 +12,34 @@ const createNewCustomer = async (req, res) => {
       Pincode,
       State,
       BillingAddress,
+      ShippingAddress,
+      GSTNumber,
+      SGST,
+      CGST,
     } = req.body;
 
     // Validate required fields
-    if (!CustomerName || !CustomerLocation || !ContactNumber || !Pincode || !State || !BillingAddress) {
-      return res.status(400).json({
-        success: false,
-        message: "CustomerName, CustomerLocation, and ContactNumber are required",
-      });
-    }
+    if (!CustomerName || !CustomerLocation || !ContactNumber) {
+  return res.status(400).json({
+    success: false,
+    message: "CustomerName, CustomerLocation, and ContactNumber are required",
+  });
+}
+
+if (!Pincode || !State || !BillingAddress || !ShippingAddress) {
+  return res.status(400).json({
+    success: false,
+    message: "Pincode, State, BillingAddress, and ShippingAddress are required",
+  });
+}
+
+if (!GSTNumber || SGST == null || CGST == null) {
+  return res.status(400).json({
+    success: false,
+    message: "GSTNumber, SGST, and CGST are required",
+  });
+}
+
 
     // Validate contact number (simple numeric check)
     if (!/^[0-9]{10,15}$/.test(ContactNumber)) {
@@ -61,6 +80,10 @@ const createNewCustomer = async (req, res) => {
       Pincode,
       State,
       BillingAddress,
+      ShippingAddress,
+      GSTNumber,  
+      SGST,
+      CGST,
     });
 
     res.status(201).json({
