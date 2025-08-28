@@ -69,11 +69,11 @@ const updatePurchaseOrder = async (req, res) => {
     // Validate OrderConfirmation if provided
     if (
       OrderConfirmation &&
-      !["Pending", "Confirmed"].includes(OrderConfirmation)
+      !["Pending", "Confirmed","Rejected"].includes(OrderConfirmation)
     ) {
       return res.status(400).json({
         success: false,
-        message: "Order Confirmation must be either 'Pending' or 'Confirmed'",
+        message: "Order Confirmation must be either 'Pending' or 'Confirmed' or 'Rejected'",
       });
     }
 
