@@ -16,7 +16,8 @@ const updateItem = async (req, res) => {
       Quantity,
       Units,
       Price,
-      Tax,
+      CGST,
+      SGST,
       PriceBeforeTax,
     } = req.body;
 
@@ -46,7 +47,8 @@ const updateItem = async (req, res) => {
       !Quantity &&
       !Units &&
       !Price &&
-      !Tax &&
+      !CGST &&
+      !SGST &&
       !PriceBeforeTax
     ) {
       return res.status(400).json({
@@ -88,7 +90,8 @@ const updateItem = async (req, res) => {
     if (Quantity !== undefined) updateData.Quantity = Quantity;
     if (Units !== undefined) updateData.Units = Units;
     if (Price !== undefined) updateData.Price = Price;
-    if (Tax !== undefined) updateData.Tax = Tax;
+    if (CGST !== undefined) updateData.CGST = CGST;
+    if (SGST !== undefined) updateData.SGST = SGST;
     if (PriceBeforeTax !== undefined)
       updateData.PriceBeforeTax = PriceBeforeTax;
 

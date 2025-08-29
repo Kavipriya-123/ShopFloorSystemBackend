@@ -30,6 +30,9 @@ const getItemsByQuotationId = async (req, res) => {
       where: {
         QuotationId: quotationId,
       },
+      attributes: {
+        include: ["CGST", "SGST"],
+      },
       include: [
         {
           model: Quotations,

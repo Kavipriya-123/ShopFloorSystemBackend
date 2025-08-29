@@ -15,7 +15,8 @@ const createNewItem = async (req, res) => {
       Quantity,
       Units,
       Price,
-      Tax,
+      CGST,
+      SGST,
       PriceBeforeTax,
     } = req.body;
 
@@ -68,14 +69,18 @@ const createNewItem = async (req, res) => {
         message: "Price is required",
       });
     }
-
-    if (!Tax) {
+    if (!CGST) {
       return res.status(400).json({
         success: false,
-        message: "Tax is required",
+        message: "CGST is required",
       });
     }
-
+    if (!SGST) {
+      return res.status(400).json({
+        success: false,
+        message: "SGST is required",
+      });
+    }
     if (!PriceBeforeTax) {
       return res.status(400).json({
         success: false,
@@ -113,7 +118,8 @@ const createNewItem = async (req, res) => {
       Quantity,
       Units,
       Price,
-      Tax,
+      CGST,
+      SGST,
       PriceBeforeTax,
     });
 

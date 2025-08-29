@@ -18,6 +18,9 @@ const deleteItem = async (req, res) => {
 
     // Check if item exists and get details before deletion
     const existingItem = await Items.findByPk(itemId, {
+      attributes: {
+        include: ["CGST", "SGST"],
+      },
       include: [
         {
           model: Quotations,

@@ -30,6 +30,9 @@ const getItemsByPOId = async (req, res) => {
       where: {
         POId: poId,
       },
+      attributes: {
+        include: ["CGST", "SGST"],
+      },
       include: [
         {
           model: PurchaseOrderFromCustomer,
