@@ -21,6 +21,7 @@ const supplierRouter = require("./Routes/SupplierRouter");
 const purchaseRequestRouter = require("./Routes/PurchaseRequestRouter");
 const purchaseOrderRouter = require("./Routes/PurchaseOrderRouter");
 const purchaseOrderFromCustomerRouter = require("./Routes/PurchaseOrderFromCustomerRouter");
+const processValues = require("./ORM/Data/Process");
 
 app.use(cors());
 app.use(express.json());
@@ -67,11 +68,17 @@ app.use("/purchaseordersfromcustomer", purchaseOrderFromCustomerRouter);
 //Sequelize synchronization
 db.sequelize
   .sync()
-  .then(() => {
+  .then(async () => {
     app.listen(8090, () => {
       console.log("✅ Server listening on port 8090");
       console.log("✅ Database synced successfully");
     });
+    try {
+      await processValues();
+      console.log("✅ Process values inserted (if needed)");
+    } catch (e) {
+      console.log("❌ Error inserting process values:", e.message);
+    }
   })
   .catch((e) => {
     console.log("❌ Error : ", e.message);
