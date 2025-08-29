@@ -41,22 +41,6 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
 
       },
-      ShippingAddress: {
-        type: DataTypes.TEXT, 
-        allowNull: false,
-      },
-      GSTNumber: {
-        type: DataTypes.STRING,
-        allowNull: true,
-      },
-      SGST: {
-        type: DataTypes.FLOAT,
-        allowNull: true,
-      },
-      CGST: {
-        type: DataTypes.FLOAT,
-        allowNull: true,
-      },
       Email: {
         type: DataTypes.STRING,
         allowNull: true,
