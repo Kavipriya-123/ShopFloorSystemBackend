@@ -53,7 +53,7 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
       },
       OrderConfirmation: {
-        type: DataTypes.ENUM("Pending", "Confirmed","Rejected"),
+        type: DataTypes.ENUM("Pending", "Confirmed"),
         allowNull: false,
       },
       DealStatus: {
