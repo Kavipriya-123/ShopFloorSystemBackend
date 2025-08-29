@@ -61,6 +61,7 @@ app.use("/supplier", supplierRouter);
 app.use("/purchaserequests", purchaseRequestRouter);
 
 app.use("/purchaseorders", purchaseOrderRouter);
+
 app.use("/purchaseordersfromcustomer", purchaseOrderFromCustomerRouter);
 
 //Sequelize synchronization

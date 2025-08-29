@@ -18,6 +18,9 @@ const getItemById = async (req, res) => {
 
     // Fetch item with quotation details
     const item = await Items.findByPk(itemId, {
+      attributes: {
+        include: ["CGST", "SGST"],
+      },
       include: [
         {
           model: Quotations,

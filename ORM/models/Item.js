@@ -44,18 +44,14 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      Tax: {
+      CGST: {
         type: DataTypes.STRING,
         allowNull: false,
       },
-      // CGST: {
-      //   type: DataTypes.STRING,
-      //   allowNull: false,
-      // },
-      // SGST: {
-      //   type: DataTypes.STRING,
-      //   allowNull: false,
-      // },
+      SGST: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
       PriceBeforeTax: {
         type: DataTypes.INTEGER,
         allowNull: false,

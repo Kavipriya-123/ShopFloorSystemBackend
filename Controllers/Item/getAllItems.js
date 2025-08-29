@@ -30,6 +30,9 @@ const getAllItems = async (req, res) => {
     const items = await Items.findAll({
       where,
       order: [["ItemId", "DESC"]],
+      attributes: {
+        include: ["CGST", "SGST"],
+      },
       include: [
         {
           model: Quotations,
