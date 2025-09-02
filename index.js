@@ -10,7 +10,7 @@ const quotationRouter = require("./Routes/QuotationRouter");
 const itemRouter = require("./Routes/ItemRouter");
 
 
- const workOrderRouter = require("./Routes/WorkOrderRouter");
+const workOrderRouter = require("./Routes/WorkOrderRouter");
 
 
 const assemblyBOMRouter = require("./Routes/AssemblyBOMRouter");
@@ -23,6 +23,7 @@ const supplierRouter = require("./Routes/SupplierRouter");
 const purchaseRequestRouter = require("./Routes/PurchaseRequestRouter");
 const purchaseOrderRouter = require("./Routes/PurchaseOrderRouter");
 const purchaseOrderFromCustomerRouter = require("./Routes/PurchaseOrderFromCustomerRouter");
+const taxRouter = require("./Routes/TaxRouter");
 const processValues = require("./ORM/Data/Process");
 
 app.use(cors());
@@ -52,7 +53,6 @@ app.use("/items", itemRouter);
 
 app.use("/workorders", workOrderRouter);
 
-
 /*----------------------Role API------------------------ */
 app.use("/role", roleRouter);
 /*----------------------Employee API------------------------ */
@@ -67,6 +67,8 @@ app.use("/purchaserequests", purchaseRequestRouter);
 app.use("/purchaseorders", purchaseOrderRouter);
 
 app.use("/purchaseordersfromcustomer", purchaseOrderFromCustomerRouter);
+/*----------------------Tax API------------------------ */
+app.use("/tax", taxRouter);
 
 //Sequelize synchronization
 db.sequelize
