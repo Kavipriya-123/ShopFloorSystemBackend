@@ -7,7 +7,7 @@ const bcrypt = require("bcryptjs");
  */
 const hashPassword = async (password) => {
   try {
-    const saltRounds = 12; // High security level
+    const saltRounds = 10; // High security level
     const hashedPassword = await bcrypt.hash(password, saltRounds);
     return hashedPassword;
   } catch (error) {

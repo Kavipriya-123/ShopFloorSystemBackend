@@ -5,10 +5,9 @@ module.exports = (sequelize, DataTypes) => {
     "Employees",
     {
       EmployeesId: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
         allowNull: false,
         primaryKey: true,
-        autoIncrement: true,
         validate: {
           notEmpty: true,
         },

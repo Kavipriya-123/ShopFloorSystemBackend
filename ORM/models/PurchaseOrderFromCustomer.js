@@ -61,11 +61,11 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
       },
       DealOwner: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
         allowNull: false,
       },
       CreatedBy: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
         allowNull: false,
       },
     },

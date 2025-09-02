@@ -9,7 +9,9 @@ const enquiryRouter = require("./Routes/EnquiryRouter");
 const quotationRouter = require("./Routes/QuotationRouter");
 const itemRouter = require("./Routes/ItemRouter");
 
+
  const workOrderRouter = require("./Routes/WorkOrderRouter");
+
 
 const assemblyBOMRouter = require("./Routes/AssemblyBOMRouter");
 const mbomRouter = require("./Routes/MbomRoutes");
@@ -48,7 +50,8 @@ app.use("/quotations", quotationRouter);
 /*----------------------Item API------------------------ */
 app.use("/items", itemRouter);
 
- app.use("/workorders", workOrderRouter);
+app.use("/workorders", workOrderRouter);
+
 
 /*----------------------Role API------------------------ */
 app.use("/role", roleRouter);

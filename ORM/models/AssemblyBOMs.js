@@ -29,7 +29,7 @@ module.exports = (sequelize, DataTypes) => {
         },
         // Changed employee-related columns to be explicitly nullable
         PreparedBy: {
-            type: DataTypes.INTEGER,
+            type: DataTypes.STRING,
             allowNull: true,  // Must be true for ON DELETE SET NULL
             field: 'PreparedBy',
             references: {
@@ -38,7 +38,7 @@ module.exports = (sequelize, DataTypes) => {
             }
         },
         CheckedBy: {
-            type: DataTypes.INTEGER,
+            type: DataTypes.STRING,
             allowNull: true,  // Must be true for ON DELETE SET NULL
             field: 'CheckedBy',
             references: {
@@ -47,7 +47,7 @@ module.exports = (sequelize, DataTypes) => {
             }
         },
         ApprovedBy: {
-            type: DataTypes.INTEGER,
+            type: DataTypes.STRING,
             allowNull: true,  // Must be true for ON DELETE SET NULL
             field: 'ApprovedBy',
             references: {
