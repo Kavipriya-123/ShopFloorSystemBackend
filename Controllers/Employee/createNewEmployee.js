@@ -1,8 +1,10 @@
 const { Employees } = require("../../ORM/models");
+const bcrypt = require("bcrypt");
 
 const createNewEmployee = async (req, res) => {
   try {
     const {
+      EmployeesId,
       Name,
       Email,
       DepartmentsId,
@@ -12,14 +14,14 @@ const createNewEmployee = async (req, res) => {
     } = req.body;
 
     // Validate required fields
-    if (!Name || !DepartmentsId || !RolesId || !Password) {
+    if (!EmployeesId || !Name || !DepartmentsId || !RolesId || !Password) {
       return res.status(400).json({
         success: false,
-        message: "Name, DepartmentsId, RolesId and Password are required",
+        message: "EmployeesId, Name, DepartmentsId, RolesId and Password are required",
       });
     }
 
-    // Validate email (if provided)
+    // Validate email format
     if (Email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(Email)) {
       return res.status(400).json({
         success: false,
@@ -27,20 +29,26 @@ const createNewEmployee = async (req, res) => {
       });
     }
 
-    // Validate status
-    if (Status && !['active', 'inactive'].includes(Status)) {
+    // Validate password strength (optional but recommended)
+    if (Password.length < 6) {
       return res.status(400).json({
         success: false,
-        message: "Status must be either 'active' or 'inactive'",
+        message: "Password must be at least 6 characters long",
       });
     }
 
-    // Check if employee with same email already exists
-    if (Email) {
-      const existingEmployee = await Employees.findOne({
-        where: { Email }
+    // Check if employee ID exists
+    const existingEmployeeId = await Employees.findByPk(EmployeesId);
+    if (existingEmployeeId) {
+      return res.status(409).json({
+        success: false,
+        message: "Employee with this ID already exists",
       });
+    }
 
+    // Check if email already exists
+    if (Email) {
+      const existingEmployee = await Employees.findOne({ where: { Email } });
       if (existingEmployee) {
         return res.status(409).json({
           success: false,
@@ -49,29 +57,29 @@ const createNewEmployee = async (req, res) => {
       }
     }
 
-    // Create new employee
+    // Hash password
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(Password, saltRounds);
+
+    // Create employee
     const newEmployee = await Employees.create({
+      EmployeesId,
       Name,
       Email,
       DepartmentsId,
       RolesId,
-      Status: Status || 'active',
-      Password // Note: In production, you should hash this password before storing
+      Status: Status || "active",
+      Password: hashedPassword
     });
+
+    // Remove password from response for security
+    const employeeResponse = { ...newEmployee.toJSON() };
+    delete employeeResponse.Password;
 
     res.status(201).json({
       success: true,
       message: "Employee created successfully",
-      data: {
-        EmployeesId: newEmployee.EmployeesId,
-        Name: newEmployee.Name,
-        Email: newEmployee.Email,
-        DepartmentsId: newEmployee.DepartmentsId,
-        RolesId: newEmployee.RolesId,
-        Status: newEmployee.Status,
-        CreatedAt: newEmployee.CreatedAt,
-        UpdatedAt: newEmployee.UpdatedAt
-      }
+      data: employeeResponse,
     });
   } catch (error) {
     console.error("Error creating employee:", error);

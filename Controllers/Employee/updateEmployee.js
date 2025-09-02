@@ -1,18 +1,11 @@
 const { Employees } = require("../../ORM/models");
+const bcrypt = require("bcrypt");
 
 const updateEmployee = async (req, res) => {
   try {
-    const { id } = req.params; // EmployeeId from URL
-    const {
-      Name,
-      Email,
-      DepartmentsId,
-      RolesId,
-      Status,
-      Password
-    } = req.body;
+    const { id } = req.params;
+    const { Name, Email, DepartmentsId, RolesId, Status, Password } = req.body;
 
-    // Find existing employee
     const employee = await Employees.findByPk(id);
     if (!employee) {
       return res.status(404).json({
@@ -21,28 +14,28 @@ const updateEmployee = async (req, res) => {
       });
     }
 
-    // Validate fields if they are provided
+    // Validate email format
     if (Email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(Email)) {
+      return res.status(400).json({ success: false, message: "Invalid email format" });
+    }
+
+    // Validate status
+    if (Status && !["active", "inactive"].includes(Status)) {
+      return res.status(400).json({ success: false, message: "Invalid status value" });
+    }
+
+    // Validate password strength if provided (optional but recommended)
+    if (Password && Password.length < 6) {
       return res.status(400).json({
         success: false,
-        message: "Invalid email format",
+        message: "Password must be at least 6 characters long",
       });
     }
 
-    if (Status && !['active', 'inactive'].includes(Status)) {
-      return res.status(400).json({
-        success: false,
-        message: "Status must be either 'active' or 'inactive'",
-      });
-    }
-
-    // Check for duplicate email (if changed)
+    // Check email uniqueness
     if (Email && Email !== employee.Email) {
-      const existingEmployee = await Employees.findOne({
-        where: { Email }
-      });
-
-      if (existingEmployee) {
+      const existing = await Employees.findOne({ where: { Email } });
+      if (existing) {
         return res.status(409).json({
           success: false,
           message: "Another employee with this email already exists",
@@ -50,28 +43,33 @@ const updateEmployee = async (req, res) => {
       }
     }
 
-    // Update employee
-    await employee.update({
+    // Prepare update data
+    const updateData = {
       Name: Name ?? employee.Name,
       Email: Email ?? employee.Email,
       DepartmentsId: DepartmentsId ?? employee.DepartmentsId,
       RolesId: RolesId ?? employee.RolesId,
       Status: Status ?? employee.Status,
-      Password: Password ? Password : employee.Password // Only update if provided
-    });
+    };
+
+    // Only hash password if it's provided and different from current
+    if (Password) {
+      const saltRounds = 10;
+      updateData.Password = await bcrypt.hash(Password, saltRounds);
+    } else {
+      updateData.Password = employee.Password;
+    }
+
+    await employee.update(updateData);
+
+    // Remove password from response for security
+    const employeeResponse = { ...employee.toJSON() };
+    delete employeeResponse.Password;
 
     res.status(200).json({
       success: true,
       message: "Employee updated successfully",
-      data: {
-        EmployeesId: employee.EmployeesId,
-        Name: employee.Name,
-        Email: employee.Email,
-        DepartmentsId: employee.DepartmentsId,
-        RolesId: employee.RolesId,
-        Status: employee.Status,
-        UpdatedAt: employee.UpdatedAt
-      }
+      data: employeeResponse,
     });
   } catch (error) {
     console.error("Error updating employee:", error);

@@ -23,13 +23,12 @@ const updateDepartment = async (req, res) => {
     }
 
     // Validate at least one field is provided for update
-    if (!Name && !HOD_EmployeesId) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "At least one field (Name or HOD_EmployeesId) is required for update",
-      });
-    }
+    if (Name === undefined && HOD_EmployeesId === undefined) {
+  return res.status(400).json({
+    success: false,
+    message: "At least one field (Name or HOD_EmployeesId) is required for update",
+  });
+}
 
     // If HOD_EmployeesId is provided, verify the employee exists
     if (HOD_EmployeesId) {
@@ -62,7 +61,12 @@ const updateDepartment = async (req, res) => {
     // Prepare update data
     const updateData = {};
     if (Name) updateData.Name = Name;
-    if (HOD_EmployeesId) updateData.HOD_EmployeesId = HOD_EmployeesId;
+
+    // Explicitly allow null updates for HOD_EmployeesId
+    if (HOD_EmployeesId !== undefined) {
+      updateData.HOD_EmployeesId = HOD_EmployeesId;
+    }
+
 
     // Update the department
     await Departments.update(updateData, {
