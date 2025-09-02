@@ -78,7 +78,7 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: "Manufacturing",
       },
       CreatedBy: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
         allowNull: false,
       },
     },

@@ -93,7 +93,7 @@ module.exports = (sequelize, DataTypes) => {
         }
       },
       CreatedBy: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
         allowNull: false,
         references: {
           model: 'Employees',
@@ -101,7 +101,7 @@ module.exports = (sequelize, DataTypes) => {
         }
       },
       UpdatedBy: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
         allowNull: true,
         references: {
           model: 'Employees',
