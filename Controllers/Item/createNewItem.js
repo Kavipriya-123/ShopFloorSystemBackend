@@ -2,57 +2,40 @@ const {
   Items,
   Quotations,
   PurchaseOrderFromCustomer,
+  PurchaseOrderToSuplier,
+  Departments,
+  Tax,
 } = require("../../ORM/models");
 
 const createNewItem = async (req, res) => {
   try {
     const {
-      QuotationId,
-      POId, // Optional field
-      ItemName,
+      ItemId,
       ItemDescription,
       Code,
-      Quantity,
       Units,
-      Price,
-      CGST,
-      SGST,
-      PriceBeforeTax,
+      Stock,
+      Type,
+      Location,
+      UnitRate,
+      Amount,
+      QuotationQty,
+      PurchaseOrderFromCustomerQty,
+      PurchaseOrderToSuplierQty,
+      InternalWorkOrderQty,
+      ExternalWorkOrderQty,
+      DepartmentId,
+      QuotationId,
+      POFromCustomerId,
+      POToSuplierId,
+      TaxId,
     } = req.body;
 
     // Validate required fields
-    if (!QuotationId) {
+    if (!ItemId) {
       return res.status(400).json({
         success: false,
-        message: "Quotation ID is required",
-      });
-    }
-
-    if (!ItemName) {
-      return res.status(400).json({
-        success: false,
-        message: "Item Name is required",
-      });
-    }
-
-    if (!ItemDescription) {
-      return res.status(400).json({
-        success: false,
-        message: "Item Description is required",
-      });
-    }
-
-    if (!Code) {
-      return res.status(400).json({
-        success: false,
-        message: "Code is required",
-      });
-    }
-
-    if (!Quantity) {
-      return res.status(400).json({
-        success: false,
-        message: "Quantity is required",
+        message: "Item ID is required",
       });
     }
 
@@ -63,28 +46,24 @@ const createNewItem = async (req, res) => {
       });
     }
 
-    if (!Price) {
+    if (!Type || !["RM", "CON", "Service"].includes(Type)) {
       return res.status(400).json({
         success: false,
-        message: "Price is required",
+        message: "Type is required and must be one of: RM, CON, Service",
       });
     }
-    if (!CGST) {
+
+    if (!UnitRate) {
       return res.status(400).json({
         success: false,
-        message: "CGST is required",
+        message: "Unit Rate is required",
       });
     }
-    if (!SGST) {
+
+    if (!QuotationId) {
       return res.status(400).json({
         success: false,
-        message: "SGST is required",
-      });
-    }
-    if (!PriceBeforeTax) {
-      return res.status(400).json({
-        success: false,
-        message: "Price Before Tax is required",
+        message: "Quotation ID is required",
       });
     }
 
@@ -97,61 +76,126 @@ const createNewItem = async (req, res) => {
       });
     }
 
-    // If POId is provided, validate that the purchase order exists
-    if (POId) {
-      const purchaseOrder = await PurchaseOrderFromCustomer.findByPk(POId);
+    // If DepartmentId is provided, validate that the department exists
+    if (DepartmentId) {
+      const department = await Departments.findByPk(DepartmentId);
+      if (!department) {
+        return res.status(404).json({
+          success: false,
+          message: "Department not found",
+        });
+      }
+    }
+
+    // If POFromCustomerId is provided, validate that the purchase order exists
+    if (POFromCustomerId) {
+      const purchaseOrder = await PurchaseOrderFromCustomer.findByPk(
+        POFromCustomerId
+      );
       if (!purchaseOrder) {
         return res.status(404).json({
           success: false,
-          message: "Purchase Order not found",
+          message: "Purchase Order From Customer not found",
+        });
+      }
+    }
+
+    // If POToSuplierId is provided, validate that the purchase order exists
+    if (POToSuplierId) {
+      const purchaseOrder = await PurchaseOrderToSuplier.findByPk(
+        POToSuplierId
+      );
+      if (!purchaseOrder) {
+        return res.status(404).json({
+          success: false,
+          message: "Purchase Order To Supplier not found",
+        });
+      }
+    }
+
+    // If TaxId is provided, validate that the tax exists
+    if (TaxId) {
+      const tax = await Tax.findByPk(TaxId);
+      if (!tax) {
+        return res.status(404).json({
+          success: false,
+          message: "Tax not found",
         });
       }
     }
 
     // Create new item
     const newItem = await Items.create({
-      QuotationId,
-      POId, // Include POId (can be null)
-      ItemName,
+      ItemId,
       ItemDescription,
       Code,
-      Quantity,
       Units,
-      Price,
-      CGST,
-      SGST,
-      PriceBeforeTax,
+      Stock,
+      Type,
+      Location,
+      UnitRate,
+      Amount,
+      QuotationQty,
+      PurchaseOrderFromCustomerQty,
+      PurchaseOrderToSuplierQty,
+      InternalWorkOrderQty,
+      ExternalWorkOrderQty,
+      DepartmentId,
+      QuotationId,
+      POFromCustomerId,
+      POToSuplierId,
+      TaxId,
     });
 
     // Prepare includes array
     const includes = [
       {
+        model: Tax,
+        as: "Tax",
+        attributes: ["Id", "SGST", "CGST"],
+        required: false,
+      },
+      {
         model: Quotations,
         as: "Quotation",
-        attributes: [
-          "QId",
-          "CustomerId",
-          "GrandTotal",
-          "TaxAmount",
-          "DealStatus",
-        ],
+        attributes: ["QId", "CustomerId", "GrandTotal", "DealStatus"],
       },
     ];
 
-    // Add Purchase Order include if POId exists
-    if (POId) {
+    // Add Department include if DepartmentId exists
+    if (DepartmentId) {
+      includes.push({
+        model: Departments,
+        as: "Department",
+        attributes: ["DepartmentsId", "Name"],
+        required: false,
+      });
+    }
+
+    // Add Purchase Order From Customer include if POFromCustomerId exists
+    if (POFromCustomerId) {
       includes.push({
         model: PurchaseOrderFromCustomer,
-        as: "Purchase Order",
+        as: "Purchase Order From Customer",
         attributes: [
           "PoId",
           "CustomerId",
           "SupplierId",
           "GrandTotal",
-          "TaxAmount",
           "DealStatus",
           "OrderConfirmation",
         ],
+        required: false,
+      });
+    }
+
+    // Add Purchase Order To Supplier include if POToSuplierId exists
+    if (POToSuplierId) {
+      includes.push({
+        model: PurchaseOrderToSuplier,
+        as: "Purchase Order To Supplier",
+        attributes: ["PoId", "SupplierId", "GrandTotal", "DealStatus"],
+        required: false,
       });
     }
 

@@ -2,6 +2,9 @@ const {
   Items,
   Quotations,
   PurchaseOrderFromCustomer,
+  PurchaseOrderToSuplier,
+  Departments,
+  Tax,
 } = require("../../ORM/models");
 
 const deleteItem = async (req, res) => {
@@ -18,33 +21,41 @@ const deleteItem = async (req, res) => {
 
     // Check if item exists and get details before deletion
     const existingItem = await Items.findByPk(itemId, {
-      attributes: {
-        include: ["CGST", "SGST"],
-      },
       include: [
+        {
+          model: Tax,
+          as: "Tax",
+          attributes: ["Id", "SGST", "CGST"],
+          required: false,
+        },
+        {
+          model: Departments,
+          as: "Department",
+          attributes: ["DepartmentsId", "Name"],
+          required: false,
+        },
         {
           model: Quotations,
           as: "Quotation",
-          attributes: [
-            "QId",
-            "CustomerId",
-            "GrandTotal",
-            "TaxAmount",
-            "DealStatus",
-          ],
+          attributes: ["QId", "CustomerId", "GrandTotal", "DealStatus"],
         },
         {
           model: PurchaseOrderFromCustomer,
-          as: "Purchase Order",
+          as: "Purchase Order From Customer",
           attributes: [
             "PoId",
             "CustomerId",
             "SupplierId",
             "GrandTotal",
-            "TaxAmount",
             "DealStatus",
             "OrderConfirmation",
           ],
+          required: false,
+        },
+        {
+          model: PurchaseOrderToSuplier,
+          as: "Purchase Order To Supplier",
+          attributes: ["PoId", "SupplierId", "GrandTotal", "DealStatus"],
           required: false,
         },
       ],

@@ -4,7 +4,7 @@ const createNewTax = async (req, res) => {
   try {
     const { SGST, CGST } = req.body;
 
-    // Validate required fields
+    // Validate required fieldss
     if (!SGST || !CGST) {
       return res.status(400).json({
         message: "SGST and CGST are required fields",
