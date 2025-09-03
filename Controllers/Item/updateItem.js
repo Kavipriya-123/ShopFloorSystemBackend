@@ -2,23 +2,33 @@ const {
   Items,
   Quotations,
   PurchaseOrderFromCustomer,
+  PurchaseOrderToSuplier,
+  Departments,
+  Tax,
 } = require("../../ORM/models");
 
 const updateItem = async (req, res) => {
   try {
     const { itemId } = req.params;
     const {
-      QuotationId,
-      POId, // Optional field
-      ItemName,
       ItemDescription,
       Code,
-      Quantity,
       Units,
-      Price,
-      CGST,
-      SGST,
-      PriceBeforeTax,
+      Stock,
+      Type,
+      Location,
+      UnitRate,
+      Amount,
+      QuotationQty,
+      PurchaseOrderFromCustomerQty,
+      PurchaseOrderToSuplierQty,
+      InternalWorkOrderQty,
+      ExternalWorkOrderQty,
+      DepartmentId,
+      QuotationId,
+      POFromCustomerId,
+      POToSuplierId,
+      TaxId,
     } = req.body;
 
     // Validate item ID
@@ -38,23 +48,23 @@ const updateItem = async (req, res) => {
       });
     }
 
-    // Validate at least one field is provided for update
-    if (
-      !QuotationId &&
-      !ItemName &&
-      !ItemDescription &&
-      !Code &&
-      !Quantity &&
-      !Units &&
-      !Price &&
-      !CGST &&
-      !SGST &&
-      !PriceBeforeTax
-    ) {
+    // Validate Type if provided
+    if (Type && !["RM", "CON", "Service"].includes(Type)) {
       return res.status(400).json({
         success: false,
-        message: "At least one field is required for update",
+        message: "Type must be one of: RM, CON, Service",
       });
+    }
+
+    // If DepartmentId is provided, verify the department exists
+    if (DepartmentId) {
+      const department = await Departments.findByPk(DepartmentId);
+      if (!department) {
+        return res.status(404).json({
+          success: false,
+          message: "Department not found",
+        });
+      }
     }
 
     // If QuotationId is provided, verify the quotation exists
@@ -68,64 +78,112 @@ const updateItem = async (req, res) => {
       }
     }
 
-    // If POId is provided, verify the purchase order exists
-    if (POId) {
-      const purchaseOrder = await PurchaseOrderFromCustomer.findByPk(POId);
+    // If POFromCustomerId is provided, verify the purchase order exists
+    if (POFromCustomerId) {
+      const purchaseOrder = await PurchaseOrderFromCustomer.findByPk(
+        POFromCustomerId
+      );
       if (!purchaseOrder) {
         return res.status(404).json({
           success: false,
-          message: "Purchase Order not found",
+          message: "Purchase Order From Customer not found",
+        });
+      }
+    }
+
+    // If POToSuplierId is provided, verify the purchase order exists
+    if (POToSuplierId) {
+      const purchaseOrder = await PurchaseOrderToSuplier.findByPk(
+        POToSuplierId
+      );
+      if (!purchaseOrder) {
+        return res.status(404).json({
+          success: false,
+          message: "Purchase Order To Supplier not found",
+        });
+      }
+    }
+
+    // If TaxId is provided, verify the tax exists
+    if (TaxId) {
+      const tax = await Tax.findByPk(TaxId);
+      if (!tax) {
+        return res.status(404).json({
+          success: false,
+          message: "Tax not found",
         });
       }
     }
 
     // Prepare update data
     const updateData = {};
-    if (QuotationId) updateData.QuotationId = QuotationId;
-    if (POId !== undefined) updateData.POId = POId; // Allow setting to null
-    if (ItemName !== undefined) updateData.ItemName = ItemName;
     if (ItemDescription !== undefined)
       updateData.ItemDescription = ItemDescription;
     if (Code !== undefined) updateData.Code = Code;
-    if (Quantity !== undefined) updateData.Quantity = Quantity;
     if (Units !== undefined) updateData.Units = Units;
-    if (Price !== undefined) updateData.Price = Price;
-    if (CGST !== undefined) updateData.CGST = CGST;
-    if (SGST !== undefined) updateData.SGST = SGST;
-    if (PriceBeforeTax !== undefined)
-      updateData.PriceBeforeTax = PriceBeforeTax;
+    if (Stock !== undefined) updateData.Stock = Stock;
+    if (Type !== undefined) updateData.Type = Type;
+    if (Location !== undefined) updateData.Location = Location;
+    if (UnitRate !== undefined) updateData.UnitRate = UnitRate;
+    if (Amount !== undefined) updateData.Amount = Amount;
+    if (QuotationQty !== undefined) updateData.QuotationQty = QuotationQty;
+    if (PurchaseOrderFromCustomerQty !== undefined)
+      updateData.PurchaseOrderFromCustomerQty = PurchaseOrderFromCustomerQty;
+    if (PurchaseOrderToSuplierQty !== undefined)
+      updateData.PurchaseOrderToSuplierQty = PurchaseOrderToSuplierQty;
+    if (InternalWorkOrderQty !== undefined)
+      updateData.InternalWorkOrderQty = InternalWorkOrderQty;
+    if (ExternalWorkOrderQty !== undefined)
+      updateData.ExternalWorkOrderQty = ExternalWorkOrderQty;
+    if (DepartmentId !== undefined) updateData.DepartmentId = DepartmentId;
+    if (QuotationId !== undefined) updateData.QuotationId = QuotationId;
+    if (POFromCustomerId !== undefined)
+      updateData.POFromCustomerId = POFromCustomerId;
+    if (POToSuplierId !== undefined) updateData.POToSuplierId = POToSuplierId;
+    if (TaxId !== undefined) updateData.TaxId = TaxId;
 
     // Update the item
     await Items.update(updateData, {
       where: { ItemId: itemId },
     });
 
-    // Fetch the updated item with quotation and purchase order details
+    // Fetch the updated item with related details
     const updatedItem = await Items.findByPk(itemId, {
       include: [
         {
+          model: Tax,
+          as: "Tax",
+          attributes: ["Id", "SGST", "CGST"],
+          required: false,
+        },
+        {
+          model: Departments,
+          as: "Department",
+          attributes: ["DepartmentsId", "Name"],
+          required: false,
+        },
+        {
           model: Quotations,
           as: "Quotation",
-          attributes: [
-            "QId",
-            "CustomerId",
-            "GrandTotal",
-            "TaxAmount",
-            "DealStatus",
-          ],
+          attributes: ["QId", "CustomerId", "GrandTotal", "DealStatus"],
         },
         {
           model: PurchaseOrderFromCustomer,
-          as: "Purchase Order",
+          as: "Purchase Order From Customer",
           attributes: [
             "PoId",
             "CustomerId",
             "SupplierId",
             "GrandTotal",
-            "TaxAmount",
             "DealStatus",
             "OrderConfirmation",
           ],
+          required: false,
+        },
+        {
+          model: PurchaseOrderToSuplier,
+          as: "Purchase Order To Supplier",
+          attributes: ["PoId", "SupplierId", "GrandTotal", "DealStatus"],
           required: false,
         },
       ],

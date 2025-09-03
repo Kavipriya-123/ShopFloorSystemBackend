@@ -4,70 +4,121 @@ module.exports = (sequelize, DataTypes) => {
     "Items",
     {
       ItemId: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
         allowNull: false,
         primaryKey: true,
-        autoIncrement: true,
-        validate: {
-          notEmpty: true,
-        },
-      },
-      QuotationId: {
-        type: DataTypes.STRING,
-        allowNull: false,
-      },
-      POId: {
-        type: DataTypes.STRING,
-        allowNull: true,
-      },
-      ItemName: {
-        type: DataTypes.STRING,
-        allowNull: false,
       },
       ItemDescription: {
         type: DataTypes.TEXT,
-        allowNull: false,
+        allowNull: true,
       },
       Code: {
         type: DataTypes.INTEGER,
-        allowNull: false,
-      },
-      Quantity: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
+        allowNull: true,
       },
       Units: {
         type: DataTypes.STRING,
         allowNull: false,
       },
-      Price: {
+      Stock: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      Type: {
+        type: DataTypes.ENUM("RM", "CON", "Service"), // Raw material or Consumables
+        allowNull: false,
+      },
+      Location: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      UnitRate: {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      CGST: {
-        type: DataTypes.STRING,
-        allowNull: false,
-      },
-      SGST: {
-        type: DataTypes.STRING,
-        allowNull: false,
-      },
-      PriceBeforeTax: {
+      Amount: {
         type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      QuotationQty: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      PurchaseOrderFromCustomerQty: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      PurchaseOrderToSuplierQty: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      InternalWorkOrderQty: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      ExternalWorkOrderQty: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+
+      // Foreign Keys
+      DepartmentId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      QuotationId: {
+        type: DataTypes.STRING,
         allowNull: false,
+      },
+      POFromCustomerId: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      POToSuplierId: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      // WOFromCustomerId: {
+      //   type: DataTypes.STRING,
+      //   allowNull: true,
+      // },
+      // WOToProductionId: {
+      //   type: DataTypes.STRING,
+      //   allowNull: true,
+      // },
+      // WOToSubContractorId: {
+      //   type: DataTypes.STRING,
+      //   allowNull: true,
+      // },
+
+      TaxId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
       },
     },
     { tableName: "Items", timestamps: false }
   );
 
   items.associate = function (models) {
+    items.belongsTo(models.Tax, {
+      foreignKey: "TaxId",
+      as: "Tax",
+    });
+    items.belongsTo(models.Departments, {
+      foreignKey: "DepartmentId",
+      as: "Department",
+    });
     items.belongsTo(models.Quotations, {
       foreignKey: "QuotationId",
       as: "Quotation",
     });
     items.belongsTo(models.PurchaseOrderFromCustomer, {
-      foreignKey: "POId",
-      as: "Purchase Order",
+      foreignKey: "POFromCustomerId",
+      as: "Purchase Order From Customer",
+    });
+    items.belongsTo(models.PurchaseOrderToSuplier, {
+      foreignKey: "POToSuplierId",
+      as: "Purchase Order To Supplier",
     });
   };
   return items;

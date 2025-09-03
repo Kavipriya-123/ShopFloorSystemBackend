@@ -2,12 +2,15 @@ const {
   Items,
   Quotations,
   PurchaseOrderFromCustomer,
+  PurchaseOrderToSuplier,
+  Departments,
+  Tax,
 } = require("../../ORM/models");
 const { Op } = require("sequelize");
 
 const getAllItems = async (req, res) => {
   try {
-    const { quotationId, itemName, code } = req.query;
+    const { quotationId, type, departmentId, location } = req.query;
 
     // Build filter dynamically
     const where = {};
@@ -16,48 +19,60 @@ const getAllItems = async (req, res) => {
       where.QuotationId = quotationId;
     }
 
-    if (itemName) {
-      where.ItemName = {
-        [Op.like]: `%${itemName}%`,
+    if (type) {
+      where.Type = type;
+    }
+
+    if (departmentId) {
+      where.DepartmentId = departmentId;
+    }
+
+    if (location) {
+      where.Location = {
+        [Op.like]: `%${location}%`,
       };
     }
 
-    if (code) {
-      where.Code = code;
-    }
-
-    // Fetch items with related quotation information
+    // Fetch items with related information
     const items = await Items.findAll({
       where,
-      order: [["ItemId", "DESC"]],
-      attributes: {
-        include: ["CGST", "SGST"],
-      },
+      order: [["ItemId", "ASC"]],
       include: [
+        {
+          model: Tax,
+          as: "Tax",
+          attributes: ["Id", "SGST", "CGST"],
+          required: false,
+        },
+        {
+          model: Departments,
+          as: "Department",
+          attributes: ["DepartmentsId", "Name"],
+          required: false,
+        },
         {
           model: Quotations,
           as: "Quotation",
-          attributes: [
-            "QId",
-            "CustomerId",
-            "GrandTotal",
-            "TaxAmount",
-            "DealStatus",
-          ],
+          attributes: ["QId", "CustomerId", "GrandTotal", "DealStatus"],
           required: false,
         },
         {
           model: PurchaseOrderFromCustomer,
-          as: "Purchase Order",
+          as: "Purchase Order From Customer",
           attributes: [
             "PoId",
             "CustomerId",
             "SupplierId",
             "GrandTotal",
-            "TaxAmount",
             "DealStatus",
             "OrderConfirmation",
           ],
+          required: false,
+        },
+        {
+          model: PurchaseOrderToSuplier,
+          as: "Purchase Order To Supplier",
+          attributes: ["PoId", "SupplierId", "GrandTotal", "DealStatus"],
           required: false,
         },
       ],
@@ -70,8 +85,9 @@ const getAllItems = async (req, res) => {
       count: items.length,
       filters: {
         quotationId,
-        itemName,
-        code,
+        type,
+        departmentId,
+        location,
       },
     });
   } catch (error) {

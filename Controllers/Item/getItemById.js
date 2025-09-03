@@ -2,6 +2,9 @@ const {
   Items,
   Quotations,
   PurchaseOrderFromCustomer,
+  PurchaseOrderToSuplier,
+  Departments,
+  Tax,
 } = require("../../ORM/models");
 
 const getItemById = async (req, res) => {
@@ -16,12 +19,21 @@ const getItemById = async (req, res) => {
       });
     }
 
-    // Fetch item with quotation details
+    // Fetch item with related details
     const item = await Items.findByPk(itemId, {
-      attributes: {
-        include: ["CGST", "SGST"],
-      },
       include: [
+        {
+          model: Tax,
+          as: "Tax",
+          attributes: ["Id", "SGST", "CGST"],
+          required: false,
+        },
+        {
+          model: Departments,
+          as: "Department",
+          attributes: ["DepartmentsId", "Name"],
+          required: false,
+        },
         {
           model: Quotations,
           as: "Quotation",
@@ -29,23 +41,27 @@ const getItemById = async (req, res) => {
             "QId",
             "CustomerId",
             "GrandTotal",
-            "TaxAmount",
             "DealStatus",
             "OrderConfirmation",
           ],
         },
         {
           model: PurchaseOrderFromCustomer,
-          as: "Purchase Order",
+          as: "Purchase Order From Customer",
           attributes: [
             "PoId",
             "CustomerId",
             "SupplierId",
             "GrandTotal",
-            "TaxAmount",
             "DealStatus",
             "OrderConfirmation",
           ],
+          required: false,
+        },
+        {
+          model: PurchaseOrderToSuplier,
+          as: "Purchase Order To Supplier",
+          attributes: ["PoId", "SupplierId", "GrandTotal", "DealStatus"],
           required: false,
         },
       ],
