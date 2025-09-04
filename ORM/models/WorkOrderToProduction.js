@@ -1,127 +1,136 @@
 "use strict";
 
-module.exports = {
-  async up(queryInterface, Sequelize) {
-    await queryInterface.createTable("WorkOrders", {
+module.exports = (sequelize, DataTypes) => {
+  const WorkOrders = sequelize.define(
+    "WorkOrders",
+    {
       WorkOrderNo: {
-        type: Sequelize.STRING,
+        type: DataTypes.STRING,
         allowNull: false,
         primaryKey: true,
+        validate: {
+          notEmpty: true,
+        },
       },
       CustomerId: {
-        type: Sequelize.INTEGER,
+        type: DataTypes.INTEGER,
         allowNull: false,
-        references: {
-          model: "Customers",
-          key: "CustomerId",
-        },
-        onDelete: "CASCADE",
-        onUpdate: "CASCADE",
       },
       SupplierID: {
-        type: Sequelize.INTEGER,
+        type: DataTypes.INTEGER,
         allowNull: true,
-        references: {
-          model: "Suppliers",
-          key: "SupplierId",
-        },
-        onDelete: "SET NULL",
-        onUpdate: "CASCADE",
       },
       QuotationId: {
-        type: Sequelize.STRING,
-        allowNull: true,
-        references: {
-          model: "Quotations",
-          key: "QuotationId",
-        },
-        onDelete: "SET NULL",
-        onUpdate: "CASCADE",
-      },
-      Comments: {
-        type: Sequelize.TEXT,
+        type: DataTypes.STRING,
         allowNull: true,
       },
-      Attachments: {
-        type: Sequelize.STRING,
-        allowNull: true,
-      },
-      EmailRecipients: {
-        type: Sequelize.STRING,
-        allowNull: true,
-      },
-      Signature: {
-        type: Sequelize.STRING,
-        allowNull: true,
-      },
-      TermsAndConditions: {
-        type: Sequelize.TEXT,
-        allowNull: true,
-      },
+      Comments: DataTypes.TEXT,
+      Attachments: DataTypes.STRING,
+      EmailRecipients: DataTypes.STRING,
+      Signature: DataTypes.STRING,
+      TermsAndConditions: DataTypes.TEXT,
       GrandTotal: {
-        type: Sequelize.INTEGER,
+        type: DataTypes.INTEGER,
         allowNull: false,
         defaultValue: 0,
       },
       TaxAmount: {
-        type: Sequelize.INTEGER,
+        type: DataTypes.INTEGER,
         allowNull: false,
         defaultValue: 0,
       },
-      DealOwner: {
-        type: Sequelize.STRING,
+       
+       DealOwner: {
+        type: DataTypes.STRING,
         allowNull: false,
       },
       CreatedBy: {
-        type: Sequelize.STRING,
+        type: DataTypes.STRING,
         allowNull: false,
-        references: {
-          model: "Employees",
-          key: "EmployeeId",
-        },
-        onDelete: "CASCADE",
-        onUpdate: "CASCADE",
       },
+
       Priority: {
-         type: Sequelize.INTEGER,
+        type: DataTypes.INTEGER,
         allowNull: false,
         defaultValue: 1, // 1: Medium, 2: High, 3: Low
       },
       Status: {
-        type: Sequelize.ENUM("Draft", "Active", "Inactive", "Completed"),// Inactive, Active and completed
+        type: DataTypes.ENUM("Draft", "Active", "Inactive", "Completed"),
         allowNull: false,
         defaultValue: "Inactive",
       },
-      StartDate: {
-        type: Sequelize.DATE,
-        allowNull: true,
-      },
-      EndDate: {
-        type: Sequelize.DATE,
-        allowNull: true,
-      },
+      StartDate: DataTypes.DATE,
+      EndDate: DataTypes.DATE,
       PurchaseOrderFromCustomerID: {
-        type: Sequelize.STRING,
+        type: DataTypes.STRING,
         allowNull: true,
-        references: {
-          model: "PurchaseOrderFromCustomer",
-          key: "PurchaseOrderId", 
-        },
-        onDelete: "SET NULL",
-        onUpdate: "CASCADE",
       },
-      CreatedAt: {
-        type: Sequelize.DATE,
-        allowNull: false,
-        defaultValue: Sequelize.NOW,
-      },
-      UpdatedAt: {
-        type: Sequelize.DATE,
-        allowNull: false,
-        defaultValue: Sequelize.NOW,
-      },
+    },
+    {
+      tableName: "WorkOrders",
+      timestamps: true,
+      createdAt: "CreatedAt",
+      updatedAt: "UpdatedAt",
+    }
+  );
+  WorkOrders.associate = (models) => {
+    WorkOrders.belongsTo(models.Customers, {
+      foreignKey: "CustomerId",
+      as: "Customer",
     });
-  },
+    WorkOrders.belongsTo(models.Suppliers, {
+      foreignKey: "SupplierID",
+      as: "Supplier",
+    });
+    WorkOrders.belongsTo(models.Quotations, {
+      foreignKey: "QuotationId",
+      as: "Quotation",
+    });
+    WorkOrders.belongsTo(models.Employees, {
+      foreignKey: "DealOwner",
+      as: "DealOwnerEmployee",
+    });
+    WorkOrders.belongsTo(models.Employees, {
+      foreignKey: "CreatedBy",
+      as: "Creator",
+    });
+    WorkOrders.belongsTo(models.PurchaseOrderFromCustomer, {
+      foreignKey: "PurchaseOrderFromCustomerID",
+      as: "PurchaseOrderFromCustomer",
+    });
+  };
 
- 
+
+  WorkOrders.beforeCreate(async (workOrder) => {
+    const now = new Date();
+
+    const currentYear = now.getFullYear();
+    const fiscalYear =
+      now.getMonth() + 1 >= 4
+        ? `${currentYear}${(currentYear + 1).toString().slice(-2)}`
+        : `${currentYear - 1}${currentYear.toString().slice(-2)}`;
+
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+
+    const lastWO = await WorkOrders.findOne({
+      where: {
+        WorkOrderNo: {
+          [sequelize.Op.like]: `WO${fiscalYear}${month}%`,
+        },
+      },
+      order: [["WorkOrderNo", "DESC"]],
+    });
+
+    let seq = 1;
+    if (lastWO) {
+      const lastSeq = parseInt(lastWO.WorkOrderNo.slice(-3), 10);
+      seq = lastSeq + 1;
+    }
+
+    const sequence = String(seq).padStart(3, "0");
+
+    workOrder.WorkOrderNo = `WO${fiscalYear}${month}${sequence}`;
+  });
+
+  return WorkOrders;
 };
