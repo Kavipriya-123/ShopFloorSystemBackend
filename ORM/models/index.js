@@ -31,16 +31,11 @@ fs.readdirSync(__dirname)
     );
   })
   .forEach((file) => {
-    const modelPath = path.join(__dirname, file);
-    const modelModule = require(modelPath);
-    
-    // Check if it's a function before calling it
-    if (typeof modelModule === 'function') {
-      const model = modelModule(sequelize, Sequelize.DataTypes);
-      db[model.name] = model;
-    } else {
-      console.warn(`Skipping ${file}: not a function export`);
-    }
+    const model = require(path.join(__dirname, file))(
+      sequelize,
+      Sequelize.DataTypes
+    );
+    db[model.name] = model;
   });
 
 Object.keys(db).forEach((modelName) => {
