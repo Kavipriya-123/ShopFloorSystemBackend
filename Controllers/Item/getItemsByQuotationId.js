@@ -2,6 +2,9 @@ const {
   Items,
   Quotations,
   PurchaseOrderFromCustomer,
+  PurchaseOrderToSuplier,
+  Departments,
+  Tax,
 } = require("../../ORM/models");
 
 const getItemsByQuotationId = async (req, res) => {
@@ -30,10 +33,19 @@ const getItemsByQuotationId = async (req, res) => {
       where: {
         QuotationId: quotationId,
       },
-      attributes: {
-        include: ["CGST", "SGST"],
-      },
       include: [
+        {
+          model: Tax,
+          as: "Tax",
+          attributes: ["Id", "SGST", "CGST"],
+          required: false,
+        },
+        {
+          model: Departments,
+          as: "Department",
+          attributes: ["DepartmentsId", "Name"],
+          required: false,
+        },
         {
           model: Quotations,
           as: "Quotation",
@@ -42,7 +54,6 @@ const getItemsByQuotationId = async (req, res) => {
             "CustomerId",
             "SupplierId",
             "GrandTotal",
-            "TaxAmount",
             "DealStatus",
             "OrderConfirmation",
             "ShippingAddress",
@@ -50,16 +61,21 @@ const getItemsByQuotationId = async (req, res) => {
         },
         {
           model: PurchaseOrderFromCustomer,
-          as: "Purchase Order",
+          as: "Purchase Order From Customer",
           attributes: [
             "PoId",
             "CustomerId",
             "SupplierId",
             "GrandTotal",
-            "TaxAmount",
             "DealStatus",
             "OrderConfirmation",
           ],
+          required: false,
+        },
+        {
+          model: PurchaseOrderToSuplier,
+          as: "Purchase Order To Supplier",
+          attributes: ["PoId", "SupplierId", "GrandTotal", "DealStatus"],
           required: false,
         },
       ],
