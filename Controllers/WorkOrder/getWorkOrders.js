@@ -1,56 +1,54 @@
-"use strict";
+const { WorkOrder, Sequelize } = require('../../ORM/models');
+const { Op } = Sequelize;
 
-// Import necessary models
-const { WorkOrders,WorkOrderItem, Products, Customers } = require("../../ORM/models");
-
-/**
- * Retrieves all Work Orders from the database, including associated
- * Product and Customer information needed for the frontend display.
- */
-const getAllWorkOrders = async (req, res) => {
+const getWorkOrders = async (req, res) => {
   try {
-    const workOrders = await WorkOrders.findAll({
-      // Eager loading: Include associated models in the query
-      // This is essential for your frontend grid which uses 'Product.Name' and 'Customer.CustomerName'
-      include: [
-        {
-          model: Products,
-          as: "Product", // This 'as' alias must match the one in your WorkOrders model association
-          attributes: ["Name"], // We only need the product name for the grid
-        },
-        {
-          model: Customers,
-          as: "Customer", // This 'as' alias must match the one in your model
-          attributes: ["CustomerName"], // We only need the customer name
-        },
-        {
-          model: WorkOrderItem,
-          as: "items", // This alias must match the 'hasMany' association in your WorkOrders model
-        }
-      ],
-      // Optional: Order the results, e.g., by the most recently created
-      order: [["CreatedAt", "DESC"]],
+    const {
+      page = 1,
+      limit = 10,
+      status,
+      priority,
+      customerId,
+      sortBy = 'CreatedAt',
+      sortOrder = 'DESC'
+    } = req.query;
+
+    // Build where clause
+    const where = {};
+    if (status) where.Status = status;
+    if (priority) where.Priority = priority;
+    if (customerId) where.CustomerId = customerId;
+
+    // Build order clause
+    const order = [[sortBy, sortOrder.toUpperCase()]];
+
+    // Execute query with pagination
+    const { count, rows } = await WorkOrder.findAndCountAll({
+      where,
+      order,
+      limit: parseInt(limit),
+      offset: (parseInt(page) - 1) * parseInt(limit)
     });
 
-    // ## 2. Send Success Response
-    // ----------------------------
     res.status(200).json({
       success: true,
-      message: "Work Orders retrieved successfully",
-      count: workOrders.length,
-      data: workOrders,
+      data: rows,
+      pagination: {
+        currentPage: parseInt(page),
+        totalPages: Math.ceil(count / limit),
+        totalItems: count,
+        itemsPerPage: parseInt(limit)
+      }
     });
-    
+
   } catch (error) {
-    // ## 3. Handle Errors
-    // --------------------
-    console.error("Error fetching Work Orders:", error);
+    console.error('Error fetching work orders:', error);
     res.status(500).json({
       success: false,
-      message: "Failed to retrieve Work Orders due to a server error.",
-      error: error.message,
+      message: 'Failed to fetch work orders',
+      error: error.message
     });
   }
 };
 
-module.exports = getAllWorkOrders;
+module.exports = getWorkOrders;
