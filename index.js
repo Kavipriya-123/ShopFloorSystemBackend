@@ -26,6 +26,8 @@ const purchaseOrderFromCustomerRouter = require("./Routes/PurchaseOrderFromCusto
 const taxRouter = require("./Routes/TaxRouter");
 const processValues = require("./ORM/Data/Process");
 
+const WorkOrderFromCustomerRouter = require("./Routes/WorkOrderFromCustomerRouter");
+
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -69,6 +71,8 @@ app.use("/purchaseorders", purchaseOrderRouter);
 app.use("/purchaseordersfromcustomer", purchaseOrderFromCustomerRouter);
 /*----------------------Tax API------------------------ */
 app.use("/tax", taxRouter);
+
+app.use("/workordersfromcustomer", WorkOrderFromCustomerRouter);
 
 //Sequelize synchronization
 db.sequelize
