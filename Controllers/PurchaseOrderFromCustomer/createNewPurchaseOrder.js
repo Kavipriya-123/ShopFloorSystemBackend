@@ -55,14 +55,15 @@ const createNewPurchaseOrder = async (req, res) => {
       });
     }
 
-    if (!GrandTotal) {
+    if (GrandTotal === null || GrandTotal === undefined) {
       return res.status(400).json({
         success: false,
         message: "Grand Total is required",
       });
     }
 
-    if (!TaxAmount) {
+    // FIX: Check for null or undefined instead of just a "falsy" value. This allows 0.
+    if (TaxAmount === null || TaxAmount === undefined) {
       return res.status(400).json({
         success: false,
         message: "Tax Amount is required",

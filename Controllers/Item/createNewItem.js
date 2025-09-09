@@ -2,7 +2,6 @@ const {
   Items,
   Quotations,
   PurchaseOrderFromCustomer,
-  PurchaseOrderToSuplier,
   Departments,
   Tax,
 } = require("../../ORM/models");

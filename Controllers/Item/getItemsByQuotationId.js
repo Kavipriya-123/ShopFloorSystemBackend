@@ -2,7 +2,6 @@ const {
   Items,
   Quotations,
   PurchaseOrderFromCustomer,
-  PurchaseOrderToSuplier,
   Departments,
   Tax,
 } = require("../../ORM/models");
@@ -72,12 +71,7 @@ const getItemsByQuotationId = async (req, res) => {
           ],
           required: false,
         },
-        {
-          model: PurchaseOrderToSuplier,
-          as: "Purchase Order To Supplier",
-          attributes: ["PoId", "SupplierId", "GrandTotal", "DealStatus"],
-          required: false,
-        },
+        
       ],
       order: [["ItemId", "ASC"]], // Order by ItemId ascending
     });

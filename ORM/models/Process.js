@@ -1,15 +1,17 @@
-"use-strict";
+"use strict";
 module.exports = (sequelize, DataTypes) => {
-  const process = sequelize.define(
+  const Process = sequelize.define(
     "Process",
     {
+      ProcessId: {                      // ✅ better than OpNo
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+      },
       OpNo: {
         type: DataTypes.INTEGER,
         allowNull: false,
-        primaryKey: true,
-        validate: {
-          notEmpty: true,
-        },
+        unique: true,                   // keep OpNo unique
       },
       Name: {
         type: DataTypes.STRING,
@@ -32,5 +34,14 @@ module.exports = (sequelize, DataTypes) => {
     }
   );
 
-  return process;
+  Process.associate = (models) => {
+    Process.belongsToMany(models.Products, {
+      through: models.ProductProcess,   // use model, not string
+      as: "products",
+      foreignKey: "ProcessId",          // match join table column
+      otherKey: "ProductId",            // match join table column
+    });
+  };
+
+  return Process;
 };

@@ -10,46 +10,16 @@ const {
 const getItemsByPOId = async (req, res) => {
   try {
     const { poId } = req.params;
-    const { type } = req.query; // Optional query parameter to specify PO type
+    let whereClause = { POFromCustomerId: poId };
 
-    // Validate Purchase Order ID
-    if (!poId) {
-      return res.status(400).json({
+    const purchaseOrder = await PurchaseOrderFromCustomer.findByPk(poId);
+    if (!purchaseOrder) {
+      return res.status(404).json({
         success: false,
-        message: "Purchase Order ID is required",
+        message: "Purchase Order not found",
       });
     }
 
-    // Build where clause based on type
-    let whereClause = {};
-    if (type === "customer" || !type) {
-      whereClause.POFromCustomerId = poId;
-      // Check if purchase order from customer exists
-      const purchaseOrder = await PurchaseOrderFromCustomer.findByPk(poId);
-      if (!purchaseOrder) {
-        return res.status(404).json({
-          success: false,
-          message: "Purchase Order From Customer not found",
-        });
-      }
-    } else if (type === "supplier") {
-      whereClause.POToSuplierId = poId;
-      // Check if purchase order to supplier exists
-      const purchaseOrder = await PurchaseOrderToSuplier.findByPk(poId);
-      if (!purchaseOrder) {
-        return res.status(404).json({
-          success: false,
-          message: "Purchase Order To Supplier not found",
-        });
-      }
-    } else {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid type. Use 'customer' or 'supplier'",
-      });
-    }
-
-    // Fetch all items for the specified purchase order
     const items = await Items.findAll({
       where: whereClause,
       include: [
@@ -57,7 +27,7 @@ const getItemsByPOId = async (req, res) => {
           model: Tax,
           as: "Tax",
           attributes: ["Id", "SGST", "CGST"],
-          required: false,
+          required: false, // Use left join to include items even without tax info
         },
         {
           model: Departments,
@@ -66,46 +36,18 @@ const getItemsByPOId = async (req, res) => {
           required: false,
         },
         {
-          model: PurchaseOrderFromCustomer,
-          as: "Purchase Order From Customer",
-          attributes: [
-            "PoId",
-            "CustomerId",
-            "SupplierId",
-            "GrandTotal",
-            "DealStatus",
-            "OrderConfirmation",
-          ],
-          required: false,
-        },
-        {
-          model: PurchaseOrderToSuplier,
-          as: "Purchase Order To Supplier",
-          attributes: ["PoId", "SupplierId", "GrandTotal", "DealStatus"],
-          required: false,
-        },
-        {
           model: Quotations,
           as: "Quotation",
-          attributes: [
-            "QId",
-            "CustomerId",
-            "SupplierId",
-            "GrandTotal",
-            "DealStatus",
-            "OrderConfirmation",
-          ],
+          attributes: ["QId", "GrandTotal"],
           required: false,
         },
       ],
-      order: [["ItemId", "ASC"]], // Order by ItemId ascending
+      order: [["ItemId", "ASC"]],
     });
 
     res.status(200).json({
       success: true,
       message: `Items for purchase order ${poId} fetched successfully`,
-      purchaseOrderId: poId,
-      totalItems: items.length,
       data: items,
     });
   } catch (error) {
