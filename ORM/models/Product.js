@@ -32,5 +32,16 @@ module.exports = (sequelize, DataTypes) => {
       timestamps: false,
     }
   );
+
+  Product.associate = (models) => {
+    Product.belongsToMany(models.Process, {
+      through: models.ProductProcess,   // use model, not string
+      as: "processes",
+      foreignKey: "ProductId",          // match column name
+      otherKey: "ProcessId",            // match column name in join table
+    });
+  };
+  
+
   return Product;
 };

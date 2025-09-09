@@ -116,7 +116,7 @@ module.exports = (sequelize, DataTypes) => {
       foreignKey: "POFromCustomerId",
       as: "Purchase Order From Customer",
     });
-    items.belongsTo(models.PurchaseOrderToSuplier, {
+    items.belongsTo(models.PurchaseOrders, {
       foreignKey: "POToSuplierId",
       as: "Purchase Order To Supplier",
     });

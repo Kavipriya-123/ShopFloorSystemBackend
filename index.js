@@ -28,6 +28,8 @@ const processValues = require("./ORM/Data/Process");
 
 const WorkOrderFromCustomerRouter = require("./Routes/WorkOrderFromCustomerRouter");
 
+const ProcessRouter = require("./Routes/ProcessRouter");
+
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -73,6 +75,10 @@ app.use("/purchaseordersfromcustomer", purchaseOrderFromCustomerRouter);
 app.use("/tax", taxRouter);
 
 app.use("/workordersfromcustomer", WorkOrderFromCustomerRouter);
+
+app.use("/processes", ProcessRouter);
+
+
 
 //Sequelize synchronization
 db.sequelize

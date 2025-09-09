@@ -2,7 +2,7 @@ const {
   Items,
   Quotations,
   PurchaseOrderFromCustomer,
-  PurchaseOrderToSuplier,
+  PurchaseOrders,
   Departments,
   Tax,
 } = require("../../ORM/models");
@@ -70,7 +70,7 @@ const getAllItems = async (req, res) => {
           required: false,
         },
         {
-          model: PurchaseOrderToSuplier,
+          model: PurchaseOrders,
           as: "Purchase Order To Supplier",
           attributes: ["PoId", "SupplierId", "GrandTotal", "DealStatus"],
           required: false,
