@@ -72,7 +72,7 @@ const getAllItems = async (req, res) => {
         {
           model: PurchaseOrders,
           as: "Purchase Order To Supplier",
-          attributes: ["PoId", "SupplierId", "GrandTotal", "DealStatus"],
+          attributes: ["PurchaseOrderNo", "SupplierId"],
           required: false,
         },
       ],

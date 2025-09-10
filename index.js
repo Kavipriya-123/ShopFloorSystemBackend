@@ -29,6 +29,7 @@ const processValues = require("./ORM/Data/Process");
 const WorkOrderFromCustomerRouter = require("./Routes/WorkOrderFromCustomerRouter");
 
 const ProcessRouter = require("./Routes/ProcessRouter");
+const GrnRouter = require("./Routes/GrnRouter");
 
 app.use(cors());
 app.use(express.json());
@@ -77,6 +78,8 @@ app.use("/tax", taxRouter);
 app.use("/workordersfromcustomer", WorkOrderFromCustomerRouter);
 
 app.use("/processes", ProcessRouter);
+
+app.use("/grn", GrnRouter);
 
 
 
